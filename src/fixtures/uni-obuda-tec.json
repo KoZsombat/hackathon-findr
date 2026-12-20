@@ -1,0 +1,48 @@
+{
+  "events": [
+    {
+      "id": 90001,
+      "global_id": "uni-obuda.hu?id=90001",
+      "status": "publish",
+      "url": "https://uni-obuda.hu/event/otletverseny-hackathon-2027/",
+      "title": "Ötletverseny és hackathon 2027",
+      "description": "<p>Hallgatói hackathon az Óbudai Egyetemen, Budapesten.</p>",
+      "excerpt": "",
+      "slug": "otletverseny-hackathon-2027",
+      "start_date": "2027-03-05 09:00:00",
+      "end_date": "2027-03-06 18:00:00",
+      "timezone": "Europe/Budapest",
+      "timezone_abbr": "CET",
+      "venue": {
+        "id": 88001,
+        "venue": "Óbudai Egyetem",
+        "address": "Bécsi út 96",
+        "city": "Budapest,",
+        "zip": "1034",
+        "country": ""
+      },
+      "categories": [{ "name": "Hackathon", "slug": "hackathon" }],
+      "tags": [],
+      "cost": "",
+      "website": ""
+    },
+    {
+      "id": 80274,
+      "global_id": "uni-obuda.hu?id=80274",
+      "status": "publish",
+      "url": "https://uni-obuda.hu/event/nyilt-nap-a-salgotarjani-kepzesi-kozpontban-2/",
+      "title": "Nyílt nap a Salgótarjáni Képzési Központban",
+      "description": "<p>A Salgótarjáni Képzési Központ nyílt napja.</p>",
+      "start_date": "2027-01-14 13:00:00",
+      "end_date": "2027-01-14 15:00:00",
+      "timezone": "Europe/Budapest",
+      "timezone_abbr": "CET",
+      "venue": { "venue": "SKKK", "city": "Salgótarján,", "country": "" },
+      "categories": [{ "name": "Megjelenítve", "slug": "megjelenitve" }],
+      "tags": []
+    }
+  ],
+  "rest_url": "https://uni-obuda.hu/wp-json/tribe/events/v1/events",
+  "total": 2,
+  "total_pages": 1
+}

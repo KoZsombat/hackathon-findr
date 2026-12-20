@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "seeds": [
+    {
+      "id": "eelisa-events",
+      "url": "https://eelisa.eu/events/",
+      "parser": "jsonld-events",
+      "keywords": "hackathon|hackathonok|hackaton|hacknight|verseny|ötletverseny",
+      "maxDetails": 6,
+      "followLinks": false
+    },
+    {
+      "id": "epitesz-bme-news",
+      "url": "https://epitesz.bme.hu/en/news-and-opportunities/",
+      "parser": "links",
+      "keywords": "hackathon|hackathonok|hackaton|hacknight|verseny|ötletverseny",
+      "maxDetails": 3,
+      "country": "HU"
+    },
+    {
+      "id": "epitesz-bme-stoczek-revisited-2027",
+      "url": "https://epitesz.bme.hu/en/portfolio/stoczek-revisited-hackathon-2027/",
+      "parser": "prose-detail",
+      "keywords": "hackathon|hackaton|Stoczek",
+      "maxDetails": 0,
+      "country": "HU"
+    },
+    {
+      "id": "vik-bme-events",
+      "url": "https://vik.bme.hu/esemenyek",
+      "parser": "links",
+      "keywords": "hackathon|hackaton|hack|verseny|ötletverseny|HackNight",
+      "maxDetails": 3,
+      "country": "HU"
+    },
+    {
+      "id": "hit-bme-news",
+      "url": "https://www.hit.bme.hu/news",
+      "parser": "links",
+      "keywords": "hackathon|hackaton|verseny|ötletverseny",
+      "maxDetails": 2,
+      "country": "HU"
+    },
+    {
+      "id": "obuda-uni-tec-events",
+      "url": "https://uni-obuda.hu/wp-json/tribe/events/v1/events",
+      "parser": "tec-json",
+      "keywords": "hackathon|hackaton|hack|verseny|ötletverseny|HackNight",
+      "maxDetails": 0,
+      "country": "HU"
+    },
+    {
+      "id": "amk-obuda-tec-events",
+      "url": "https://amk.uni-obuda.hu/wp-json/tribe/events/v1/events",
+      "parser": "tec-json",
+      "keywords": "hackathon|hackaton|hack|verseny|ötletverseny|HackNight",
+      "maxDetails": 0,
+      "country": "HU"
+    },
+    {
+      "id": "aut-bme-pressroom",
+      "url": "https://www.aut.bme.hu/News/PressRoom",
+      "parser": "links",
+      "keywords": "hackathon|hackaton|hack|verseny|ötletverseny|HackNight|ötletpályázat|ötletpalyazat",
+      "maxDetails": 3,
+      "country": "HU"
+    },
+    {
+      "id": "corvinus-events",
+      "url": "https://www.uni-corvinus.hu/events/?lang=en",
+      "parser": "links",
+      "keywords": "hackathon|hackaton|hack|verseny|ötletverseny|competition",
+      "maxDetails": 3,
+      "country": "HU"
+    },
+    {
+      "id": "elte-innovacio-leads",
+      "url": "https://www.elte.hu/innovacio/hallgatoi/intezmenyi",
+      "parser": "prose-leads",
+      "keywords": "hackathon|hackaton|verseny|ötletverseny|competition",
+      "maxDetails": 4,
+      "country": "HU"
+    },
+    {
+      "id": "luma-bme-robotics",
+      "url": "https://luma.com/bme-robotics",
+      "parser": "jsonld-events",
+      "keywords": "hackathon|hackaton|hack|verseny|ötletverseny|HackNight|robotics",
+      "maxDetails": 2,
+      "followLinks": true,
+      "linkPattern": "evt-|/events/"
+    }
+  ]
+}

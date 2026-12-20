@@ -1,0 +1,47 @@
+{
+  "kind": "customsearch#search",
+  "url": { "type": "application/json", "template": "https://www.googleapis.com/customsearch/v1?q={searchTerms}&num={count?}&cx={cx?}" },
+  "queries": { "request": [{ "title": "Google Custom Search JSON API", "totalResults": "5", "searchTerms": "hackathon Budapest 2027", "count": 10 }] },
+  "items": [
+    {
+      "kind": "customsearch#result",
+      "title": "<b>Hackathon</b> Budapest 2027 &amp; more",
+      "htmlTitle": "<b>Hackathon</b> Budapest 2027 &amp; more",
+      "link": "https://bme.hu/hackathon-2027",
+      "displayLink": "bme.hu",
+      "snippet": "Student hackathon in Budapest: <b>online</b> &amp; in-person tracks, 2027."
+    },
+    {
+      "kind": "customsearch#result",
+      "title": "Hackathon Budapest 2027 duplicate",
+      "link": "https://www.bme.hu/hackathon-2027",
+      "displayLink": "www.bme.hu",
+      "snippet": "Hackathon Budapest 2027 student event."
+    },
+    {
+      "kind": "customsearch#result",
+      "title": "Hackathon with bad scheme",
+      "link": "javascript:alert(1)",
+      "snippet": "hackathon"
+    },
+    {
+      "kind": "customsearch#result",
+      "title": "Hackathon on localhost",
+      "link": "http://127.0.0.1/hackathon",
+      "snippet": "hackathon"
+    },
+    {
+      "kind": "customsearch#result",
+      "title": "Unrelated library opening hours",
+      "link": "https://bme.hu/library",
+      "snippet": "Library is open from Monday to Friday."
+    },
+    {
+      "kind": "customsearch#result",
+      "title": "Óbudai Egyetem hackathon 2027",
+      "link": "https://uni-obuda.hu/hackathon-2027",
+      "displayLink": "uni-obuda.hu",
+      "snippet": "Hallgatói hackathon 2027 Budapesten, jelentkezés hamarosan."
+    }
+  ]
+}

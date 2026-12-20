@@ -379,7 +379,7 @@ function renderNeedsRow(item: Opportunity, model: RenderModel): string {
         <time datetime="${escapeHtml(item.lastCheckedAt)}">${escapeHtml(formatDate(item.lastCheckedAt))}</time>
         <span class="deadline-rel">unverified</span>
       </div>
-      <div class="row-actions">${externalLink("Open source", item.sourceUrl || item.url, item.title)}</div>
+      <div class="row-actions">${externalLink("Open source", item.url || item.sourceUrl, item.title)}</div>
     </div>
   </li>`;
 }

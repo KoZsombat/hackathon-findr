@@ -58,8 +58,36 @@
   - Viewed desktop and mobile screenshots; no overflow, populated fold, detail placeholder, source ledger, real 186 confirmed live rows.
 - Notes: prototype review agent findings applied (focus retention, close-then-focus, mobile rail/topbar overlap, same-day deadlines, 44px mobile targets/16px input, control border contrast, accessible detail label, refresh ledger sync, spacing). Task 3 worktree `task/hackathon-findr-task3` completed by `Task3DiscoveryLayer`; integration next.
 
+## Cost Task 3
+- budget: standard
+- panel: 1 worker (Task3DiscoveryLayer) + 1 security reviewer (Task3DiscoveryReview, one family) + main integration
+- tokens: not measured
+- wall: not measured
+
+## Task 3
+- Files: `src/sources/{http,sites.json,universities,search,registry}.ts`, fixtures `src/fixtures/{eelisa-events,epitesz-list,epitesz-stoczek,google-cse,luma-calendar,luma-event,uni-obuda-tec,university-*.html,university-leads}.json/html`, tests `src/sources/{http,universities,search}.test.ts`; main integration updates `src/render.ts` (Needs source link), `src/sources/search.test.ts`, `src/sources/sites.json` keyword tightening.
+- Exemplar: Task 1 adapter seam (`src/sources/devpost.ts` → `src/sources/universities.ts`/`search.ts`) and `docs/specs/hackathon-findr.task3-research.md` seeds/queries.
+- Re-grill task 3: deferred seed URLs/queries settled from scout research; live robots checks and page structure used; seed keywords tightened to hackathon terms; no authenticated/blocked sources.
+- Worker/delegate: `Task3DiscoveryLayer` in isolated worktree `/Users/zsombor/Documents/innovations/hackathon-findr-task3`, branch `task/hackathon-findr-task3`; parent integrated files; worktree remains until cleanup.
+- Security review findings fixed:
+  - Fetch bodies read with timeout active and 2 MB cap; redirect bodies cancelled.
+  - Redirect hops re-checked for robots, public host/DNS resolution and per-host rate limit; Crawl-delay honored.
+  - Prose deadline parser requires explicit deadline cue and rejects deadlines matching event date range; naive JSON-LD datetimes converted as Europe/Budapest; hybrid format recognized for mixed online/in-person text.
+  - Search key redaction covers both raw and URL-encoded forms; Needs verification source links use lead URL (`item.url`) rather than keyed API endpoint.
+- Checks:
+  - `bun test src/sources/http.test.ts src/sources/universities.test.ts src/sources/search.test.ts` -> PASS 31 passed
+  - `bun run lint` -> PASS 28 files, no fixes
+  - `bun run typecheck` -> PASS
+  - `bun test` -> PASS 86 passed across 12 files
+  - Live catalog probe (`defaultAdapters`, no Google keys): 190 confirmed / 2 needs at final UI check; confirmed Hungary includes **Stoczek Revisited - At the city - BME Campus crossroads** (2027-02-09..11, deadline 2026-11-16), sources devpost/mlh/hackclub/university ok, search disabled with explicit missing-keys note; no false `30 April 2027` call after keyword tightening.
+  - `bun run ui:check` -> PASS design_lint 0/0; desktop/mobile ok; flow 27 steps ok; screenshots updated in `docs/evidence/hackathon-findr/ui/`.
+- Decisions:
+  - Cluster: robots/DNS/body cap hardening verified by tests + live catalog | `src/sources/http.ts`; `bun test` 86 pass | reversible: yes
+  - Keyword tightening removes generic calls/non-hackathon noise | `src/sources/sites.json`; live probe Hungary confirmed 1 (Stoczek), needs 2 | reversible: yes
+- Resume next: Task 4 (TAIKAI/Hackathon Hub adapters + refresh/source health).
+
 ## Resume
 - branch: `spec/hackathon-findr`
-- last green check: `bun run lint && bun run typecheck && bun test && bun run ui:check` -> PASS (55 tests, 27 flow steps) after Task 2
-- next task: Task 3 — integrate completed discovery layer from worktree `/Users/zsombor/Documents/innovations/hackathon-findr-task3` (branch `task/hackathon-findr-task3`)
+- last green check: `bun test && bun run lint && bun run typecheck && bun run ui:check` -> PASS (86 tests, 27 flow steps) after Task 3
+- next task: Task 4 — TAIKAI + Hackathon Hub adapters, refresh/source health (Task4SourceContracts scout running)
 - open question: none

@@ -2,6 +2,8 @@ import type { RawOpportunity, SourceName } from "../normalize";
 import { devpostAdapter } from "./devpost";
 import { hackclubAdapter } from "./hackclub";
 import { mlhAdapter } from "./mlh";
+import { createSearchAdapter } from "./search";
+import { universityAdapter } from "./universities";
 
 export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
@@ -9,6 +11,10 @@ export interface FetchContext {
   fetchImpl: FetchLike;
   now: Date;
   timeoutMs?: number;
+  /** Injectable scheduler/clock for deterministic rate-limit tests. */
+  sleep?: (ms: number) => Promise<void>;
+  clock?: () => number;
+  rateLimitMs?: number;
 }
 
 export interface SourceFetchResult {
@@ -37,8 +43,15 @@ export interface SourceStatus {
   note?: string;
 }
 
-export function defaultAdapters(_opts?: {
+export function defaultAdapters(opts?: {
   env?: Record<string, string | undefined>;
 }): SourceAdapter[] {
-  return [devpostAdapter, mlhAdapter, hackclubAdapter];
+  const env = opts?.env ?? {};
+  return [
+    devpostAdapter,
+    mlhAdapter,
+    hackclubAdapter,
+    universityAdapter,
+    createSearchAdapter({ env }),
+  ];
 }
