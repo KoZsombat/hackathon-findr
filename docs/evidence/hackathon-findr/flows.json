@@ -1,10 +1,16 @@
 {
   "name": "findr-ui-smoke",
-  "description": "SSR + htmx core flow: track filter, no-match empty state, clear, detail open/close, save, saved view removal, mobile rail.",
+  "description": "SSR + htmx core flow: keyboard focus and reduced motion, refresh cooldown, track filter, no-match empty state, clear, detail open/close, save, saved view removal, mobile rail.",
   "viewport": "desktop",
   "steps": [
     { "action": "wait", "selector": "#results-region .row" },
-    { "action": "expect", "selector": "#results-region .row", "visible": true },
+    { "action": "press", "key": "Tab" },
+    { "action": "expect", "selector": "*:focus-visible", "focused": true, "focusVisible": true },
+    { "action": "reducedMotion", "value": true },
+    { "action": "expect", "selector": "#results-region .row", "noMotion": true },
+    { "action": "reducedMotion", "value": false },
+    { "action": "click", "selector": ".refresh-form button[type='submit']" },
+    { "action": "wait", "selector": "#results-region .notice", "text": "Refresh available in" },
     { "action": "click", "selector": "#track-rail a[data-track='online']" },
     { "action": "wait", "selector": "#track-rail a[data-track='online'][aria-current='page']" },
     { "action": "expect", "selector": ".stat-card[data-track='online']", "attr": "aria-current", "equals": "page" },
@@ -29,6 +35,7 @@
     { "action": "viewport", "preset": "mobile" },
     { "action": "expect", "selector": "#track-rail", "visible": true },
     { "action": "expect", "selector": "#q", "visible": true },
+    { "action": "expect", "selector": "#sources-panel .source-row", "visible": true },
     { "action": "expectNoConsoleErrors" }
   ]
 }

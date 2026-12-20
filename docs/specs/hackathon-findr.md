@@ -1,5 +1,5 @@
 # findr — hackathon finder
-Status: ready
+Status: done
 Tracker: none
 
 ## Change brief
@@ -72,7 +72,7 @@ A locally run `findr` app at `http://localhost:3000` shows real, source-linked o
   - Acceptance: TAIKAI and Hackathon Hub adapters normalize fixtures; request coalescing/TTL and `POST /refresh` respect 60 s cooldown; snapshot fallback marks `stale`; source-status UI shows ok/stale/error/disabled truthfully.
   - Verification: `bun test src/sources/taikai.test.ts src/sources/hackathonhub.test.ts src/cache.test.ts`, `bun run typecheck`, and a local refresh + browser flow probe.
   - Files: `src/sources/{taikai,hackathonhub,registry}.ts`, `src/cache.ts`, `src/server.ts`, `src/render.ts`, tests.
-- [ ] **Task 5 — Gates, evidence, CI and acceptance** (Scope L; Depends on: tasks 1–4; Re-grill: task 5)
+- [x] **Task 5 — Gates, evidence, CI and acceptance** (Scope L; Depends on: tasks 1–4; Re-grill: task 5)
   - Acceptance: `scripts/accept.ts`, `verify.sh`, `scripts/check-evidence.sh`, `.github/workflows/ci.yml`, evidence under `docs/evidence/hackathon-findr/`, `docs/specs/hackathon-findr.log.md`, and final checks are in place; `bun run accept` and `sh verify.sh` exit 0; product-ui lint/browser checks pass with both screenshots reviewed.
   - Verification: `bun run accept`, `sh verify.sh`, product-ui `design_lint.py --style STYLE.md` and `check.mjs --url http://127.0.0.1:3000 --scheme dark --flows docs/evidence/hackathon-findr/flows.json --out docs/evidence/hackathon-findr/`.
   - Files: `scripts/{accept,check-app,check-evidence.sh}`, `verify.sh`, `.github/workflows/ci.yml`, `docs/evidence/hackathon-findr/**`, `docs/specs/hackathon-findr.log.md`, `docs/{feature-map,mistakes}.md`.
@@ -81,7 +81,7 @@ A locally run `findr` app at `http://localhost:3000` shows real, source-linked o
 - task 2: settled — user replied `keep` after prototype review; direction recorded in `STYLE.md`, prototype removed before final markup.
 - task 3: settled via scout research in `docs/specs/hackathon-findr.task3-research.md`; implemented bounded seeds, robots/rate checks, Google CSE query set, and tightened hackathon keyword filters.
 - task 4: confirm live TAIKAI GraphQL date fields and Hackathon Hub parse contract against current responses before coding adapters.
-- task 5: confirm exact `accept` assertions, CI Chrome setup and evidence tier file list before coding the gate scripts.
+- task 5: settled — accept runs live default adapters with an isolated snapshot plus deterministic stale fallback; CI uses Bun 1.4.2 + Chrome setup then `sh verify.sh`; evidence tiers are ui/data/full checked by `scripts/check-evidence.sh`.
 
 ## Verify
 ACCEPT: bun run accept

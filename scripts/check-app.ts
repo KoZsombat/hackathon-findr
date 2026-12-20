@@ -85,12 +85,14 @@ try {
     "--scheme",
     "dark",
     "--out",
-    join(evidenceDir, "ui"),
+    evidenceDir,
   ];
   if (await Bun.file(flowPath).exists()) {
     checkArgs.push("--flows", flowPath);
   }
-  const check = await run(checkArgs);
+  const check = await run(checkArgs, { capture: true });
+  console.log(check.output.trim());
+  await Bun.write(join(evidenceDir, "check.log"), check.output);
   if (check.exitCode !== 0) {
     throw new Error(`check.mjs failed with exit ${check.exitCode}`);
   }

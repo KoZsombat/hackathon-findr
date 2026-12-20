@@ -112,8 +112,33 @@
   - `bun run ui:check` -> PASS design_lint 0/0; desktop 1440x900 and mobile 390x844 ok; flow 27 steps; 194 confirmed / 2 needs; screenshots updated in `docs/evidence/hackathon-findr/ui/`
 - Notes: TAIKAI filtered challenges query silently returns `[]` when `page: 1` is included; query now omits page and keeps one capped request. Hackathon Hub live list contains same official URL for multi-campus CS Network events; canonical URL dedupe merges them (existing store behavior), not changed in this task.
 
+## Cost Task 5
+- budget: standard
+- panel: 1 (self + product-ui checker; split-build unavailable: no cross-family Build panel configured)
+- tokens: not measured
+- wall: not measured
+
+## Task 5
+- Files: `scripts/accept.ts`, `scripts/check-app.ts`, `scripts/check-evidence.sh`, `verify.sh`, `.github/workflows/ci.yml`, `docs/evidence/hackathon-findr/{README.md,flows.json,rendered.html,design-lint.txt,desktop-dark.png,mobile-dark.png,check.log,acceptance.log,api-opportunities.json,source-status.json,perf.json}`, `docs/{feature-map,decisions,program,specs/hackathon-findr,specs/hackathon-findr.log}.md`.
+- Exemplar: `createApp` HTTP seam -> `src/server.ts`; product-ui checking loop -> `scripts/check-app.ts`; workplace evidence plan -> `docs/workplace-plan.md`.
+- Re-grill task 5: deferred decisions settled in spec `## Decided` — acceptance assertions run the real Bun server on live default adapters with an isolated temp snapshot, then a deterministic failing-adapter store validates snapshot fallback/stale HTML; CI mirrors the plan (checkout@v4, setup-bun@v2 Bun 1.4.2, frozen install, Chrome setup, `sh verify.sh`); evidence tiers checked by `scripts/check-evidence.sh <ui|data|full>`.
+- Decisions:
+  - `scripts/accept.ts` does live end-to-end HTTP checks and writes `acceptance.log`, `api-opportunities.json`, `source-status.json`; temp snapshot avoids relying on repo cache and deterministic stale fallback proves disclosure | `bun run accept` -> 28 PASS checks, `ACCEPT PASS`, 195 confirmed / 2 needs (online 97, flyout 97, hungary 1) | reversible: yes
+  - Evidence layout normalized to spec command `check.mjs --out docs/evidence/hackathon-findr/` (root PNGs + `check.log`; removed duplicate old `ui/` folder); UI flows extended with keyboard focus-visible, reduced-motion and refresh-cooldown steps (34 steps) | `bun run ui:check` PASS; `check-evidence.sh full` PASS | reversible: yes
+  - Web Vitals recorded from local headless WebKit `tab.vitals()` after warm catalog + htmx detail click; perf.json carries LCP 164 ms, CLS 0, INP 40 ms and server timings fallback data | `docs/evidence/hackathon-findr/perf.json`; `bun run accept` warm GET / 14.4 ms | reversible: yes
+  - `verify.sh` runs the exact workplace gate (`lint`, `typecheck`, `test`, `build`, `accept`, `check-evidence.sh full`); CI sets up Bun + Chrome and runs `sh verify.sh` | `sh verify.sh` exit 0; `.github/workflows/ci.yml` | reversible: yes
+- Checks:
+  - `bun run ui:check` -> PASS design_lint 1 file, 0 failures, 0 warnings; desktop 1440x900 dark ok; mobile 390x844 dark ok; flow `findr-ui-smoke` ok (34 steps); screenshots reviewed (desktop/mobile no overflow, populated tracks, source status)
+  - `bun run accept` -> PASS 28 checks + `ACCEPT PASS` (195 confirmed, 2 needs; online=97, flyout=97, hungary=1; all 7 sources reported; search disabled with honest note)
+  - `sh scripts/check-evidence.sh ui` -> PASS
+  - `sh scripts/check-evidence.sh data` -> PASS
+  - `sh scripts/check-evidence.sh full` -> PASS
+  - `sh verify.sh` -> PASS: `bun run lint` 33 files no fixes; `bun run typecheck`; `bun test` 97 passed in 14 files; `bun run build` bundled 14 modules (`dist/server.js` 139.69 KB); `bun run accept` 28 checks + ACCEPT PASS; `sh scripts/check-evidence.sh full` PASS
+  - `perf.json` -> warm local Chrome/WebKit metrics LCP 164 ms, CLS 0, INP 40 ms, FCP 164 ms, TTFB 29 ms; server timings GET / 14.4 ms, /api/opportunities 0.8 ms
+- Notes: `bun run accept` refreshes live data evidence (`api-opportunities.json`, `source-status.json`, `acceptance.log`); UI evidence is refreshed by `bun run ui:check`. Both screenshots visually reviewed; product-ui `design_lint.py --style STYLE.md` reports 0 failures/0 warnings.
+
 ## Resume
 - branch: `spec/hackathon-findr`
-- last green check: `bun test && bun run lint && bun run typecheck && bun run ui:check` -> PASS (97 tests, 27 flow steps) after Task 4
-- next task: Task 5 — gates, evidence, CI and acceptance
+- last green check: `sh verify.sh` -> PASS (lint 33 files, typecheck, 97 tests, build, 28 acceptance checks, full evidence check) after Task 5
+- next task: none — spec Status: done
 - open question: none
