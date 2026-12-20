@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { devpostAdapter } from "./devpost";
+import { devpostAdapter, parseDevpostDates } from "./devpost";
 import type { FetchContext, FetchLike } from "./registry";
 
 const fixture = readFileSync(
@@ -39,6 +39,21 @@ describe("devpostAdapter", () => {
     expect(result.items[0]?.sourceUrl).toBe("https://devpost.com/api/hackathons");
     expect(result.items[1]?.startsAt).toBe("2026-11-11T00:00:00.000Z");
     expect(result.items[1]?.endsAt).toBe("2027-01-11T23:59:59.000Z");
+  });
+
+  test("parses shared-month day ranges and single-day dates", () => {
+    expect(parseDevpostDates("Dec 10 - 26, 2026")).toEqual({
+      startsAt: "2026-12-10T00:00:00.000Z",
+      endsAt: "2026-12-26T23:59:59.000Z",
+    });
+    expect(parseDevpostDates("Dec 20 - Jan 5, 2027")).toEqual({
+      startsAt: "2026-12-20T00:00:00.000Z",
+      endsAt: "2027-01-05T23:59:59.000Z",
+    });
+    expect(parseDevpostDates("Feb 06, 2027")).toEqual({
+      startsAt: "2027-02-06T00:00:00.000Z",
+      endsAt: "2027-02-06T23:59:59.000Z",
+    });
   });
 
   test("returns an error result instead of throwing when the source fails", async () => {

@@ -10,6 +10,7 @@
 - 2026-12-20 Standard budget chosen because `models.md` is absent | skill install inspection; log header | reversible: yes
 - 2026-12-20 Test seams fixed: adapter `fetch(ctx)` with fixture `fetchImpl`, pure normalization, `createApp` HTTP handler, cookie helpers, `bun run accept` | `docs/specs/hackathon-findr.plan.md` Test seams table; Task 1 tests | reversible: yes
 - 2026-12-20 Use adapter-injected `FetchLike` instead of global `typeof fetch` | Bun `typeof fetch` includes preconnect property; `src/sources/registry.ts` | reversible: yes
+- 2026-12-20 Parse shared-month Devpost ranges and single-day dates with year rollover | live probe 91 -> 0 needs verification; `src/sources/devpost.devpost.test` passed | reversible: yes
 
 ## Cost Task 1
 - budget: standard
@@ -32,7 +33,8 @@
   - Track partition and travel-support default | `src/normalize.test.ts` 11 passed | reversible: yes
   - Adapter error isolation returns `SourceStatus.error` without throwing | adapter tests | reversible: yes
   - Cache snapshot fallback marks stale and preserves lastSuccessAt | `src/cache.test.ts` | reversible: yes
-- Notes: live probe found 91 needs-verification items from Devpost/MLH/Hack Club; inspect date parsing before Task 2 UI so real confirmed ratio is honest.
+- Notes: live probe found 91 needs-verification items because Devpost date strings like `Dec 10 - 26, 2026` and single-day `Feb 06, 2027` were not parsed; fixed `parseDevpostDates` and added regression tests.
+- Follow-up checks: `bun test src/sources/devpost.test.ts` -> PASS 3 passed; `bun test` -> PASS 30 passed; live store probe -> 186 confirmed (94 online, 92 flyout), 0 needs, sources ok (devpost 148, mlh 24, hackclub 14).
 
 ## Resume
 - branch: `spec/hackathon-findr`

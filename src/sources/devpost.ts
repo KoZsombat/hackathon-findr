@@ -38,14 +38,34 @@ const MONTHS: Record<string, number> = {
   dec: 11,
 };
 
-function parseMonthDay(text: string): { month: number; day: number; year?: number } | undefined {
-  const match = text.match(/([A-Za-z]{3,9})\s+(\d{1,2})(?:,\s*(\d{4}))?/);
-  if (!match) return undefined;
-  const month = MONTHS[match[1]?.slice(0, 3).toLowerCase() ?? ""];
-  const day = Number(match[2]);
-  if (month === undefined || !Number.isFinite(day) || day < 1 || day > 31) return undefined;
-  const year = match[3] ? Number(match[3]) : undefined;
-  return { month, day, ...(year ? { year } : {}) };
+interface DatePiece {
+  month?: number;
+  day: number;
+  year?: number;
+}
+
+function parseDatePiece(text: string, requireMonth: boolean): DatePiece | undefined {
+  const trimmed = text.trim();
+  const full = trimmed.match(/^([A-Za-z]{3,9})\s+(\d{1,2})(?:,\s*(\d{4}))?$/);
+  if (full) {
+    const month = MONTHS[full[1]?.slice(0, 3).toLowerCase() ?? ""];
+    const day = Number(full[2]);
+    if (month === undefined || !Number.isFinite(day) || day < 1 || day > 31) return undefined;
+    return { month, day, ...(full[3] ? { year: Number(full[3]) } : {}) };
+  }
+  if (requireMonth) return undefined;
+  const dayOnly = trimmed.match(/^(\d{1,2})(?:,\s*(\d{4}))?$/);
+  if (!dayOnly) return undefined;
+  const day = Number(dayOnly[1]);
+  if (!Number.isFinite(day) || day < 1 || day > 31) return undefined;
+  return { day, ...(dayOnly[2] ? { year: Number(dayOnly[2]) } : {}) };
+}
+
+function validDate(year: number, month: number, day: number): boolean {
+  const date = new Date(Date.UTC(year, month, day));
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month && date.getUTCDate() === day
+  );
 }
 
 export function parseDevpostDates(dates: string | undefined): {
@@ -60,17 +80,20 @@ export function parseDevpostDates(dates: string | undefined): {
     .filter(Boolean);
   if (parts.length === 0 || parts.length > 2) return {};
 
-  const end = parseMonthDay(parts[parts.length - 1] ?? "");
+  const start = parseDatePiece(parts[0] ?? "", true);
+  if (!start || start.month === undefined) return {};
+  const end = parts.length === 2 ? parseDatePiece(parts[1] ?? "", false) : start;
   if (!end) return {};
-  const endYear = end.year ?? new Date().getUTCFullYear();
-  let start = parts.length === 2 ? parseMonthDay(parts[0] ?? "") : end;
-  if (!start) return {};
-  let startYear = start.year ?? endYear;
-  if (start.year === undefined && start.month > end.month) startYear -= 1;
-  if (parts.length === 1) start = end;
-  const endStamp = Date.UTC(endYear, end.month, end.day, 23, 59, 59, 0);
+
+  const endMonth = end.month ?? start.month;
+  const endYear = end.year ?? start.year ?? new Date().getUTCFullYear();
+  const startYear = start.year ?? (start.month > endMonth ? endYear - 1 : endYear);
+  if (!validDate(startYear, start.month, start.day) || !validDate(endYear, endMonth, end.day)) {
+    return {};
+  }
+
+  const endStamp = Date.UTC(endYear, endMonth, end.day, 23, 59, 59, 0);
   const startStamp = Date.UTC(startYear, start.month, start.day, 0, 0, 0, 0);
-  if (Number.isNaN(startStamp) || Number.isNaN(endStamp)) return {};
   return { startsAt: new Date(startStamp).toISOString(), endsAt: new Date(endStamp).toISOString() };
 }
 
