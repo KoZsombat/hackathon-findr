@@ -1,0 +1,21 @@
+{
+  "name": "findr",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/server.ts",
+    "start": "bun src/server.ts",
+    "build": "bun build src/server.ts --target=bun --outdir=dist",
+    "test": "bun test",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit",
+    "accept": "bun run scripts/accept.ts",
+    "ui:check": "bun run scripts/check-app.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}

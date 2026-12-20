@@ -53,7 +53,7 @@ A locally run `findr` app at `http://localhost:3000` shows real, source-linked o
 - Saved — IDs in the visitor's cookie-backed shortlist, with no account.
 
 ## Tasks
-- [ ] **Task 1 — Bootstrap repo contract and data pipeline** (Scope L; Depends on: none; Re-grill: none)
+- [x] **Task 1 — Bootstrap repo contract and data pipeline** (Scope L; Depends on: none; Re-grill: none)
   - Acceptance: package/tooling and trust docs exist; htmx is vendored; Devpost/MLH/Hack Club adapters normalize real recorded fixtures into `Opportunity`; `/api/opportunities` and `/health` return normalized catalog plus per-source status; cache/snapshot write works.
   - Verification: `bun test src/sources src/normalize.test.ts`, `bun run typecheck`, and a local `curl -fsS http://localhost:3000/api/opportunities`.
   - Files: `package.json`, `tsconfig.json`, `biome.json`, `AGENTS.md`, `docs/{security,CONSTRAINTS,CONTEXT,decisions,EXEMPLARS,feature-map,mistakes,program}.md`, `docs/specs/README.md`, `src/{normalize,cache,server}.ts`, `src/sources/{registry,http,devpost,mlh,hackclub}.ts`, fixtures under `src/fixtures/`.
