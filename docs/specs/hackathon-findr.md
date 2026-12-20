@@ -57,7 +57,7 @@ A locally run `findr` app at `http://localhost:3000` shows real, source-linked o
   - Acceptance: package/tooling and trust docs exist; htmx is vendored; Devpost/MLH/Hack Club adapters normalize real recorded fixtures into `Opportunity`; `/api/opportunities` and `/health` return normalized catalog plus per-source status; cache/snapshot write works.
   - Verification: `bun test src/sources src/normalize.test.ts`, `bun run typecheck`, and a local `curl -fsS http://localhost:3000/api/opportunities`.
   - Files: `package.json`, `tsconfig.json`, `biome.json`, `AGENTS.md`, `docs/{security,CONSTRAINTS,CONTEXT,decisions,EXEMPLARS,feature-map,mistakes,program}.md`, `docs/specs/README.md`, `src/{normalize,cache,server}.ts`, `src/sources/{registry,http,devpost,mlh,hackclub}.ts`, fixtures under `src/fixtures/`.
-- [ ] **Task 2 — Style lock, prototype and htmx finder UI** (Scope L; Depends on: task 1; Re-grill: task 2)
+- [x] **Task 2 — Style lock, prototype and htmx finder UI** (Scope L; Depends on: task 1; Re-grill: task 2)
   - Acceptance: `STYLE.md` passes `plan_check.py --new`; throwaway `prototype/findr.html` is verified at 1440×900 and 390×844 and removed; SSR `/` and htmx partials provide track/search/travel filters, detail panel, cookie shortlist, refresh, loading/empty/error/success states, and keyboard/a11y behavior.
   - Verification: `bun test src/render.test.ts src/saved.test.ts`, `bun run typecheck`, `bun run ui:check`.
   - Files: `STYLE.md`, `prototype/findr.html` (deleted), `src/{render,saved,server}.ts`, `public/styles.css`, `public/vendor/htmx.min.js`, `public/favicon.svg`, `scripts/check-app.ts`, UI tests.
@@ -75,7 +75,7 @@ A locally run `findr` app at `http://localhost:3000` shows real, source-linked o
   - Files: `scripts/{accept,check-app,check-evidence.sh}`, `verify.sh`, `.github/workflows/ci.yml`, `docs/evidence/hackathon-findr/**`, `docs/specs/hackathon-findr.log.md`, `docs/{feature-map,mistakes}.md`.
 
 ## Deferred
-- task 2: after prototype feedback, confirm the final layout/signature move and record accepted changes in `STYLE.md` before final markup.
+- task 2: settled — user replied `keep` after prototype review; direction recorded in `STYLE.md`, prototype removed before final markup.
 - task 3: settle exact seed URLs in `src/sources/sites.json` and search queries against live `robots.txt`/structure checks before coding each crawler.
 - task 4: confirm live TAIKAI GraphQL date fields and Hackathon Hub parse contract against current responses before coding adapters.
 - task 5: confirm exact `accept` assertions, CI Chrome setup and evidence tier file list before coding the gate scripts.

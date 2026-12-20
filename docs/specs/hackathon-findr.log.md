@@ -36,8 +36,30 @@
 - Notes: live probe found 91 needs-verification items because Devpost date strings like `Dec 10 - 26, 2026` and single-day `Feb 06, 2027` were not parsed; fixed `parseDevpostDates` and added regression tests.
 - Follow-up checks: `bun test src/sources/devpost.test.ts` -> PASS 3 passed; `bun test` -> PASS 30 passed; live store probe -> 186 confirmed (94 online, 92 flyout), 0 needs, sources ok (devpost 148, mlh 24, hackclub 14).
 
+## Cost Task 2
+- budget: standard
+- panel: 1 reviewer (PrototypeReview, reviewer agent, one family) + main thread; split-build unavailable
+- tokens: not measured
+- wall: not measured
+
+## Task 2
+- Files: `STYLE.md`, `src/{render,saved,server}.ts`, `public/{styles.css,favicon.svg}`, `scripts/check-app.ts`, `src/{render,saved,server.ui}.test.ts`, `docs/evidence/hackathon-findr/{flows.json,ui/*,prototype/*,rendered.html,design-lint.txt}`; prototype HTML removed.
+- Exemplar: none, asked (greenfield); golden UI patterns: `src/render.ts` SSR+htmx partials, `public/styles.css` token system, `src/saved.ts` cookie state.
+- Re-grill task 2: prototype built and verified; user replied `keep`; accepted direction is left rail + 3 count panels + deadline-density strip + ruled rows + detail panel, SSR + htmx, no prototype banner/custom JS.
+- Decisions:
+  - Use htmx meta config `{"includeIndicatorStyles":false,"defaultSettleDelay":0}` to keep strict `style-src 'self'` CSP and avoid settle click delay | `src/render.ts`; `bun run ui:check` console errors none, flow 27 steps pass | reversible: yes
+  - Saved-view unsave targets `#results-region` (server returns refreshed results + OOB count/detail) so empty state/count update truthfully | `src/render.ts` `renderSaveForm`, `src/server.ts` `/saved/toggle`; flow steps 19–23 pass | reversible: yes
+  - Use `--border-control: #6A6970` override for 3:1 non-text contrast on controls | `STYLE.md` tokens/override; `design_lint.py` 0 warnings | reversible: yes
+- Checks:
+  - `bun run lint` -> PASS 23 files, no fixes
+  - `bun run typecheck` -> PASS (tsc --noEmit)
+  - `bun test` -> PASS 55 passed across 9 files
+  - `bun run ui:check` -> PASS design_lint 0/0; check.mjs desktop 1440x900 ok, mobile 390x844 ok; flow `findr-ui-smoke` 27 steps ok; screenshots saved in `docs/evidence/hackathon-findr/ui/`
+  - Viewed desktop and mobile screenshots; no overflow, populated fold, detail placeholder, source ledger, real 186 confirmed live rows.
+- Notes: prototype review agent findings applied (focus retention, close-then-focus, mobile rail/topbar overlap, same-day deadlines, 44px mobile targets/16px input, control border contrast, accessible detail label, refresh ledger sync, spacing). Task 3 worktree `task/hackathon-findr-task3` completed by `Task3DiscoveryLayer`; integration next.
+
 ## Resume
 - branch: `spec/hackathon-findr`
-- last green check: `bun run lint && bun run typecheck && bun test` -> PASS (29 passed) after Task 1
-- next task: Task 2 — prototype/style lock/htmx UI (run bounded Re-grill task 2 after prototype)
+- last green check: `bun run lint && bun run typecheck && bun test && bun run ui:check` -> PASS (55 tests, 27 flow steps) after Task 2
+- next task: Task 3 — integrate completed discovery layer from worktree `/Users/zsombor/Documents/innovations/hackathon-findr-task3` (branch `task/hackathon-findr-task3`)
 - open question: none
