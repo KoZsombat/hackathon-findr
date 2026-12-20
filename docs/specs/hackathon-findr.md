@@ -25,6 +25,9 @@ A locally run `findr` app at `http://localhost:3000` shows real, source-linked o
 - Visual direction: dark, compact, hairline-paneled CommandCode-panel-inspired UI; main colour `#7C5CFF` with tokens derived by `palette.py`; no glow, glass blur, gradients or oversized cards.
 - Storage: in-memory source cache with 15-minute TTL plus real snapshot fallback at `data/cache/opportunities.json`; saved IDs in an `HttpOnly; SameSite=Lax` cookie; no database.
 - Exemplar: none, asked — empty repo with no existing golden file; follow the stack, prototype and `STYLE.md` set under this spec.
+- Task 5 gates: `scripts/accept.ts` runs the real Bun server with live default adapters (isolated temp snapshot), asserts `/health`, `/api/opportunities`, Online + Fly-out confirmed rows, source links, HTML/CSS/htmx, track/search, detail partial, cookie save/unsave, refresh cooldown, and a deterministic stale-snapshot HTML fallback; writes `acceptance.log`, `api-opportunities.json`, `source-status.json`.
+- Task 5 CI: GitHub Actions Ubuntu job with `actions/checkout@v4`, `oven-sh/setup-bun@v2` (Bun 1.4.2), `bun install --frozen-lockfile`, `browser-actions/setup-chrome@v1` exporting `CHROME_PATH`, then `sh verify.sh`.
+- Task 5 evidence tiers checked by `scripts/check-evidence.sh <ui|data|full>`: `ui` = rendered.html, design-lint.txt, flows.json, desktop-dark.png, mobile-dark.png, check.log; `data` = api-opportunities.json, source-status.json; `full` adds perf.json, acceptance.log, prototype/desktop-1440.png, prototype/mobile-390.png; every evidence file must exist, be non-empty, truthful, and ≤2 MB.
 
 ## Non-goals
 - Accounts, authentication, notifications, payments, project submissions, native apps, deployment or release automation.
@@ -65,7 +68,7 @@ A locally run `findr` app at `http://localhost:3000` shows real, source-linked o
   - Acceptance: robots/rate-limit fetch helper, `src/sources/sites.json`, `universities.ts`, and `search.ts` return source-linked items; unverified hits land in **Needs verification**; Hungarian track shows confirmed items or an honest empty state; search reports disabled reason when keys are missing.
   - Verification: `bun test src/sources/universities.test.ts src/sources/search.test.ts src/normalize.test.ts`, `bun run typecheck`, and a local `/api/opportunities` check for Hungary/Needs verification/source status.
   - Files: `src/sources/{http,sites.json,universities,search,registry}.ts`, `src/normalize.ts`, `src/render.ts`, `src/server.ts`, fixtures/tests.
-- [ ] **Task 4 — Extra feeds, refresh and source health** (Scope M; Depends on: tasks 1, 2; Re-grill: task 4)
+- [x] **Task 4 — Extra feeds, refresh and source health** (Scope M; Depends on: tasks 1, 2; Re-grill: task 4)
   - Acceptance: TAIKAI and Hackathon Hub adapters normalize fixtures; request coalescing/TTL and `POST /refresh` respect 60 s cooldown; snapshot fallback marks `stale`; source-status UI shows ok/stale/error/disabled truthfully.
   - Verification: `bun test src/sources/taikai.test.ts src/sources/hackathonhub.test.ts src/cache.test.ts`, `bun run typecheck`, and a local refresh + browser flow probe.
   - Files: `src/sources/{taikai,hackathonhub,registry}.ts`, `src/cache.ts`, `src/server.ts`, `src/render.ts`, tests.

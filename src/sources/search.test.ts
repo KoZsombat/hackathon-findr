@@ -56,6 +56,8 @@ describe("searchAdapter configuration", () => {
       "devpost",
       "mlh",
       "hackclub",
+      "taikai",
+      "hackathonhub",
       "university",
       "search",
     ]);

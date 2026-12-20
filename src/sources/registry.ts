@@ -1,8 +1,10 @@
 import type { RawOpportunity, SourceName } from "../normalize";
 import { devpostAdapter } from "./devpost";
+import { hackathonHubAdapter } from "./hackathonhub";
 import { hackclubAdapter } from "./hackclub";
 import { mlhAdapter } from "./mlh";
 import { createSearchAdapter } from "./search";
+import { taikaiAdapter } from "./taikai";
 import { universityAdapter } from "./universities";
 
 export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
@@ -51,6 +53,8 @@ export function defaultAdapters(opts?: {
     devpostAdapter,
     mlhAdapter,
     hackclubAdapter,
+    taikaiAdapter,
+    hackathonHubAdapter,
     universityAdapter,
     createSearchAdapter({ env }),
   ];

@@ -282,4 +282,30 @@ describe("UI routes", () => {
     expect(plain.status).toBe(303);
     expect(plain.headers.get("location")).toBe("/?track=flyout");
   });
+
+  test("POST /refresh htmx shows retry-after notice during cooldown", async () => {
+    const { catalog } = sampleCatalog();
+    const cooldownStore: CatalogStore = {
+      async get() {
+        return catalog;
+      },
+      async refresh() {
+        return { catalog, cooldown: true, retryAfterSeconds: 30 };
+      },
+      lastRefreshAt: now.toISOString(),
+    };
+    const app = createApp({ store: cooldownStore, now: () => now });
+    const response = await app(
+      new Request("http://localhost/refresh", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded", "HX-Request": "true" },
+        body: new URLSearchParams({ redirect: "/" }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain("Refresh available in 30 s");
+    expect(html).toContain("Future Hack");
+    expect(html).toContain('id="sources-panel"');
+  });
 });

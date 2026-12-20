@@ -1,0 +1,58 @@
+{
+  "data": {
+    "challenges": [
+      {
+        "id": "cmxhejifj0115019i6cs8xtaf",
+        "name": "Elysium Precompiles Hackathon",
+        "slug": "ElysiumPrecompilesHackathon",
+        "shortDescription": "Build with Elysium precompiles from 21 January to 4 February 2027.",
+        "eventAttendanceMode": "VIRTUAL",
+        "isPublic": true,
+        "startParticipantRegistrationDate": "2026-12-15T15:00:00.000Z",
+        "endParticipantRegistrationDate": "2027-01-21T05:00:00.000Z",
+        "prize": 100000,
+        "prizeCurrency": { "name": "USD" },
+        "organization": { "name": "Kinetiq", "slug": "kinetiq" },
+        "currentStep": { "name": "Registration", "startDate": "2026-12-15T15:00:00.000Z" },
+        "steps": [
+          { "name": "Registration", "startDate": "2026-12-15T15:00:00.000Z" },
+          { "name": "Results", "startDate": "2027-02-15T05:00:00.000Z" },
+          { "name": "Voting", "startDate": "2027-02-06T05:00:00.000Z" },
+          { "name": "Building", "startDate": "2027-01-21T05:00:00.000Z" },
+          { "name": "Submission screening", "startDate": "2027-02-05T05:00:00.000Z" }
+        ],
+        "participantsCount": 365,
+        "projectsCount": 54,
+        "categories": [
+          { "name": "Coingecko bounty" },
+          { "name": "Elysium main track" }
+        ],
+        "industries": [{ "title": "Fintech" }, { "title": "Cryptocurrency" }],
+        "tags": []
+      },
+      {
+        "id": "cmriyuz9901de36w18of7mnuc",
+        "name": "CASSINI Hackathons - Space for Peace and Resilience",
+        "slug": "cassini-hackathons-space-for-peace-and-resilience",
+        "shortDescription": "Past space hackathon.",
+        "eventAttendanceMode": "INPERSON",
+        "isPublic": true,
+        "startParticipantRegistrationDate": "2026-10-01T00:00:00.000Z",
+        "endParticipantRegistrationDate": "2026-11-20T22:59:00.000Z",
+        "prize": 0,
+        "prizeCurrency": null,
+        "organization": { "name": "CASSINI", "slug": "cassini" },
+        "currentStep": { "name": "End of the CASSINI Hackathon", "startDate": "2026-12-02T19:00:00.000Z" },
+        "steps": [
+          { "name": "End of the CASSINI Hackathon", "startDate": "2026-12-02T19:00:00.000Z" },
+          { "name": "Registration", "startDate": "2026-10-01T00:00:00.000Z" }
+        ],
+        "participantsCount": 100,
+        "projectsCount": 12,
+        "categories": [],
+        "industries": [],
+        "tags": []
+      }
+    ]
+  }
+}

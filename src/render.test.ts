@@ -261,6 +261,52 @@ describe("renderPage", () => {
     expect(html).toContain("No confirmed Hungarian hackathons yet");
     expect(html).not.toContain("Something went wrong");
   });
+
+  test("source status shows ok, stale, error and disabled states truthfully", () => {
+    const catalog = {
+      ...catalogFixture(),
+      sources: [
+        {
+          name: "devpost" as const,
+          state: "ok" as const,
+          itemCount: 12,
+          fetchedAt: now.toISOString(),
+          lastSuccessAt: now.toISOString(),
+        },
+        {
+          name: "taikai" as const,
+          state: "stale" as const,
+          itemCount: 2,
+          fetchedAt: now.toISOString(),
+          lastSuccessAt: "2026-12-19T12:00:00.000Z",
+          error: "HTTP 503",
+        },
+        {
+          name: "hackathonhub" as const,
+          state: "error" as const,
+          itemCount: 0,
+          fetchedAt: now.toISOString(),
+          error: "HTTP 500",
+        },
+        {
+          name: "search" as const,
+          state: "disabled" as const,
+          itemCount: 0,
+          fetchedAt: now.toISOString(),
+          note: "missing Google CSE configuration",
+        },
+      ],
+    };
+    const html = renderPage(model({ catalog }));
+    expect(html).toContain('source-state--ok">ok');
+    expect(html).toContain('source-state--stale">stale');
+    expect(html).toContain("2 items from saved catalog");
+    expect(html).toContain("HTTP 503");
+    expect(html).toContain('source-state--error">error');
+    expect(html).toContain("HTTP 500");
+    expect(html).toContain('source-state--disabled">disabled');
+    expect(html).toContain("missing Google CSE configuration");
+  });
 });
 
 describe("renderPartialResults and renderDetailInner", () => {

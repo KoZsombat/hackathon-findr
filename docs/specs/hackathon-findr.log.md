@@ -86,8 +86,34 @@
   - Keyword tightening removes generic calls/non-hackathon noise | `src/sources/sites.json`; live probe Hungary confirmed 1 (Stoczek), needs 2 | reversible: yes
 - Resume next: Task 4 (TAIKAI/Hackathon Hub adapters + refresh/source health).
 
+## Cost Task 4
+- budget: standard
+- panel: 1 worker (Task4Scout research, read-only) + main integration; split-build unavailable
+- tokens: not measured
+- wall: not measured
+
+## Task 4
+- Files: `src/sources/{taikai,hackathonhub,registry}.ts`, fixtures `src/fixtures/{taikai-challenges.json,hackathonhub-2027.html,hackathonhub-event-etherlaken.html,hackathonhub-event-ai4life.html,hackathonhub-event-vibecoding.html}`, tests `src/sources/{taikai,hackathonhub,search}.test.ts`, `src/{render,server.ui}.test.ts`; source status/refresh UI already wired from Tasks 1–2, covered with new state + cooldown tests.
+- Exemplar: adapter `fetch(ctx)` seam -> `src/sources/devpost.ts`/`mlh.ts`; robots/rate-limited `politeFetchText` -> `src/sources/universities.ts`.
+- Re-grill task 4: source contract settled from live probes and `Task4SourceContracts` research: TAIKAI public GraphQL GET with active/future OR filter; Hackathon Hub JSON-LD CollectionPage/ItemList + Event detail prerender facts, bounded detail fetches, official URLs from `offers.url`/register link.
+- Decisions:
+  - Omit TAIKAI GraphQL `page: 1` argument: filtered query returns zero rows when explicit page is sent; one bounded perPage=100 request | live probe `page: 1` -> 0 rows vs omitted -> Elysium; `src/sources/taikai.test.ts` asserts no `page:` | reversible: yes
+  - TAIKAI dates: startsAt = min of steps/registration timestamps; endsAt = max step timestamp falling back to registration end | fixture Elysium Dec 15 -> Feb 15, deadline Jan 21 | reversible: yes
+  - Hackathon Hub caps detail fetches at 6 nearest upcoming events, skips list-only events without official external URL, and reports skipped detail count in note | live probe 6 items in 7.1s; `hackathonhub.test.ts` partial-failure case | reversible: yes
+  - Travel support detection is sentence-scoped and ignores winner/prize/conditional sentences; accommodation-only is `partial`, explicit travel is `covered` | fixtures AI4Life not-stated vs ETHERLAKEN partial; `detectTravelSupport` | reversible: yes
+- Checks:
+  - `bun test src/sources/taikai.test.ts src/sources/hackathonhub.test.ts` -> PASS 9 tests
+  - `bun test src/sources/taikai.test.ts src/sources/hackathonhub.test.ts src/cache.test.ts src/render.test.ts src/server.ui.test.ts src/sources/search.test.ts` -> PASS 42 tests across 6 files
+  - `bun run lint` -> PASS 32 files, no fixes
+  - `bun run typecheck` -> PASS (`tsc --noEmit`)
+  - `bun test` -> PASS 97 tests across 14 files
+  - Live probe `taikaiAdapter` / `hackathonHubAdapter` -> `taikai` ok 1 Elysium verified; `hackathonhub` ok 6 upcoming events verified, 7.1s bounded
+  - Live store + refresh probe -> 195 confirmed / 2 needs; sources devpost 149, mlh 24, hackclub 14, taikai 1, hackathonhub 6, university 5, search disabled (missing Google keys); `refresh()` cooldown true retryAfterSeconds 53; htmx `POST /refresh` 200 notice + OOB sources panel; plain `POST /refresh` 303
+  - `bun run ui:check` -> PASS design_lint 0/0; desktop 1440x900 and mobile 390x844 ok; flow 27 steps; 194 confirmed / 2 needs; screenshots updated in `docs/evidence/hackathon-findr/ui/`
+- Notes: TAIKAI filtered challenges query silently returns `[]` when `page: 1` is included; query now omits page and keeps one capped request. Hackathon Hub live list contains same official URL for multi-campus CS Network events; canonical URL dedupe merges them (existing store behavior), not changed in this task.
+
 ## Resume
 - branch: `spec/hackathon-findr`
-- last green check: `bun test && bun run lint && bun run typecheck && bun run ui:check` -> PASS (86 tests, 27 flow steps) after Task 3
-- next task: Task 4 — TAIKAI + Hackathon Hub adapters, refresh/source health (Task4SourceContracts scout running)
+- last green check: `bun test && bun run lint && bun run typecheck && bun run ui:check` -> PASS (97 tests, 27 flow steps) after Task 4
+- next task: Task 5 — gates, evidence, CI and acceptance
 - open question: none
