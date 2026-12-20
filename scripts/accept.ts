@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Server } from "bun";
@@ -13,9 +13,6 @@ import {
   type SourceFetchResult,
 } from "../src/sources/registry";
 
-const ROOT = join(import.meta.dir, "..");
-const EVIDENCE_DIR = process.env.FINDR_EVIDENCE_DIR ?? join(ROOT, "docs/evidence/hackathon-findr");
-const LOG_PATH = join(EVIDENCE_DIR, "acceptance.log");
 const EXPECTED_SOURCES = [
   "devpost",
   "mlh",
@@ -27,7 +24,6 @@ const EXPECTED_SOURCES = [
 ] as const;
 const VALID_SOURCE_STATES = new Set(["ok", "error", "disabled"]);
 
-const lines: string[] = [];
 let server: Server<undefined> | undefined;
 let tempDir: string | undefined;
 
@@ -35,7 +31,6 @@ function record(ok: boolean, label: string, detail?: string): void {
   const line = `${ok ? "PASS" : "FAIL"} ${label}${detail ? ` — ${detail}` : ""}`;
   if (ok) console.log(line);
   else console.error(line);
-  lines.push(line);
   if (!ok) throw new Error(`acceptance check failed: ${label}${detail ? ` (${detail})` : ""}`);
 }
 
@@ -145,39 +140,6 @@ async function main(): Promise<void> {
     ),
     "needs-verification leads stay unverified and source-linked",
     `${catalog.needsVerification.length} lead(s)`,
-  );
-
-  await mkdir(EVIDENCE_DIR, { recursive: true });
-  await writeFile(
-    join(EVIDENCE_DIR, "api-opportunities.json"),
-    `${JSON.stringify(catalog, null, 2)}\n`,
-  );
-  const searchStatus = catalog.sources.find((source) => source.name === "search");
-  const sourceSummary = {
-    generatedAt: catalog.generatedAt,
-    checkedAt: new Date().toISOString(),
-    stale: catalog.stale,
-    counts: {
-      confirmed: catalog.items.length,
-      needsVerification: catalog.needsVerification.length,
-      ...counts,
-    },
-    hungaryState: {
-      count: counts.hungary,
-      empty: counts.hungary === 0,
-      emptyMessage: counts.hungary === 0 ? "No confirmed Hungarian hackathons yet" : null,
-    },
-    search: {
-      state: searchStatus?.state ?? "missing",
-      disabled: searchStatus?.state === "disabled",
-      note: searchStatus?.note ?? null,
-    },
-    sources: catalog.sources,
-    api: "/api/opportunities",
-  };
-  await writeFile(
-    join(EVIDENCE_DIR, "source-status.json"),
-    `${JSON.stringify(sourceSummary, null, 2)}\n`,
   );
 
   const app = createApp({ store });
@@ -465,16 +427,11 @@ async function main(): Promise<void> {
 
 try {
   await main();
-  lines.push("ACCEPT PASS");
   console.log("ACCEPT PASS");
 } catch (error) {
-  const line = `FAIL acceptance — ${errorMessage(error)}`;
-  console.error(line);
-  lines.push(line);
+  console.error(`FAIL acceptance — ${errorMessage(error)}`);
   process.exitCode = 1;
 } finally {
   if (server) server.stop(true);
   if (tempDir) await rm(tempDir, { recursive: true, force: true });
-  await mkdir(EVIDENCE_DIR, { recursive: true });
-  await writeFile(LOG_PATH, `${lines.join("\n")}\n`);
 }

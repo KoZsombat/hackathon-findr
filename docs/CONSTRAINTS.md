@@ -4,7 +4,7 @@
 - No accounts, notification, payments, submissions or gamification; retention stance `none`.
 - Every event has a source link; never invent dates, prizes, locations, travel support or counts.
 - Unverified crawl/search hits stay in **Needs verification**; stale snapshots disclose `stale` and last-success time.
-- UI is dark, compact, hairline-paneled and CommandCode-panel-inspired; main colour `#7C5CFF`; tokens live in `STYLE.md`/`public/styles.css`; no raw hex in components.
+- UI is dark, compact, hairline-paneled and CommandCode-panel-inspired; brand main colour `#7C5CFF` with derived accessible dark token `--main: #9177F8`; tokens live in `STYLE.md`/`public/styles.css`; no raw hex in components.
 - Htmx-only interactivity; no custom client scripts. Plain links/forms must still work without htmx.
 - 1440×900 and 390×844 layouts, keyboard operation, visible focus, reduced motion, named controls, 44px touch targets, no horizontal overflow.
 

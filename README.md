@@ -1,6 +1,6 @@
 # findr
 
-Hackathon finder for online, fly-out (international in-person) and Hungarian opportunities. Dark, compact, CommandCode-panel-inspired interface built with server-rendered Bun + TypeScript and vendored htmx.
+Hackathon finder for online, fly-out (international in-person) and Hungarian opportunities. Dark, compact, CommandCode-panel-inspired interface built with server-rendered Bun + TypeScript and vendored htmx. Results paginate 15 per page with search, format, ending window, source, prize, travel-support and saved filters.
 
 ## Run
 
@@ -18,8 +18,9 @@ bun run lint
 bun run typecheck
 bun test
 bun run build
-bun run accept
-sh verify.sh
+bun run accept      # live end-to-end checks
+bun run ui:check    # browser check + screenshots (writes local artifacts under docs/evidence/hackathon-findr/)
+sh verify.sh        # lint, typecheck, tests, build and live acceptance
 ```
 
-Spec: `docs/specs/hackathon-findr.md` · log: `docs/specs/hackathon-findr.log.md`.
+Operational notes: `docs/configuration.md`, `docs/security.md`, `docs/CONSTRAINTS.md`.

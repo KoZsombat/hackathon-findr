@@ -7,12 +7,11 @@
 - `src/sources/` — source adapters and shared fetch helpers; `registry.ts` is the source list.
 - `src/fixtures/` — recorded real payload snippets for deterministic tests.
 - `public/` — hand-authored CSS, favicon and vendored htmx (no CDN, no custom client JS).
-- `docs/specs/hackathon-findr.md` — authoritative spec and acceptance (`bun run accept`).
-- `docs/specs/hackathon-findr.log.md` — state, decisions, cost and resume block.
+- `docs/` — operational notes: `configuration.md`, `security.md`, `CONSTRAINTS.md`.
 
 ## Commands
 - Run: `bun run dev` (watch) or `bun run start` (port 3000, `PORT` overrides).
-- Checks: `bun run lint`, `bun run typecheck`, `bun test`, `bun run build`, `bun run accept`, `sh verify.sh`.
+- Checks: `bun run lint`, `bun run typecheck`, `bun test`, `bun run build`, `bun run accept`, `bun run ui:check`, `sh verify.sh`.
 - Format: `bun run format`; lint autofix: `./node_modules/.bin/biome check --write .`.
 - Product UI: use skill scripts (`design_lint.py`, `check.mjs`) before claiming UI work done.
 

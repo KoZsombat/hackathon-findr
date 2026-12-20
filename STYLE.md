@@ -4,7 +4,7 @@
 - What it is: a dark, instrument-panel hackathon finder for students and early-career developers (desktop and phone, occasional visits).
 - Primary job / success: find a relevant hackathon across Online / Fly-out / Hungary in under a minute; success = a search/filter narrows real source-linked events and a save or source click completes.
 - Platform / first viewport: server-rendered responsive web app; 1440×900 shell shows top bar, three track counts, deadline strip, search/filters and first rows.
-- Flow spec: open `/` -> scan counts and deadline density -> pick track/search/filter -> open detail panel -> open official source or save -> refresh/source-status on failure; saved count persists in cookie on return.
+- Flow spec: open `/` -> scan counts and deadline density -> pick track/search/filter (format, ending window, source, prize, travel) -> paginate results -> open detail panel -> open official source or save -> refresh/source-status on failure; saved count persists in cookie on return.
 - Category trust conventions: every row links to its official source; fetched/last-checked timestamps and per-source status are visible; undated/unstructured hits are labelled Needs verification instead of being presented as confirmed.
 - Product stance: quiet-data instrument; the gap is that hackathon aggregators default to card grids, decorative hero stats or opaque listings; findr shows deadline density and source honesty as working instruments.
 - Differentiator / one idea: one catalogue, three non-overlapping lenses (Online / Fly-out / Hungary) with an honest "can I actually get there?" status.
@@ -31,7 +31,7 @@
 
 ## Composition plan
 - Hero family: instrument/overview (not marketing hero): top bar + three track count panels + deadline density strip, then the finder controls and ruled opportunity rows.
-- Argument order: what exists now (counts, nearest deadline) -> narrow it (search, track tabs, travel toggle, saved) -> inspect one event (detail panel + source link) -> verify/status (Needs verification + source health).
+- Argument order: what exists now (counts, nearest deadline) -> narrow it (search, track tabs, format/ending/source/prize/travel filters, pagination, saved) -> inspect one event (detail panel + source link) -> verify/status (Needs verification + source health).
 - Section rhythm: 3-column hairline metric grid; full-width filter bar; ruled list rows with right-side save action; split detail panel; compact status footer.
 - Shell: slim left track rail on desktop with active violet square marker; top bar with wordmark, checked time and Refresh; no hamburger as primary nav on mobile (track tabs stay visible); fold ends after first rows.
 - Signature move: **deadline density strip** — 12 weekly segments under the overview, violet fill height by real upcoming deadlines, with the nearest deadline in tabular mono; appears under overview only.
@@ -70,7 +70,7 @@ allow: dark-only ground, mono metadata/numerals, compact density, 2px shapes, no
 | Prototype direction | A keep prototype layout (Proposed) / B revise density/layout | prototype validated rail + counts + deadline strip + detail panel; keeping direction avoids redesign drift | clear answer | A | user replied `keep`; only small review fixes applied |
 
 ## Open decisions
-- none — prototype feedback is tracked in `docs/specs/hackathon-findr.md` Deferred task 2.
+- none — prototype feedback was applied and the throwaway prototype was removed before final markup (history remains in git).
 
 ## Terms
 - Opportunity = one normalized public hackathon listing; Fly-out = international in-person; Needs verification = unverified source-linked lead; Source status = adapter health; Saved = cookie shortlist.
@@ -79,12 +79,12 @@ allow: dark-only ground, mono metadata/numerals, compact density, 2px shapes, no
 - Twelve-week deadline density strip: 12 thin violet segments encode real near-term deadlines and sit directly under the three track counts; on mobile it stays one row of 12 segments.
 
 ## Voice
-- Tone: plain, specific, calm technical. Actions: "Search", "Refresh", "Save", "Saved", "Open source". Banned: seamless/supercharge/unleash/elevate/effortless/intuitive/cutting-edge/next-generation/game-changing/revolutionary, hype claims, fake urgency.
+- Tone: plain, specific, calm technical. Actions: "Search", "Refresh", "Save", "Saved", "Clear filters", "Open event", "Open source". Banned: seamless/supercharge/unleash/elevate/effortless/intuitive/cutting-edge/next-generation/game-changing/revolutionary, hype claims, fake urgency.
 
 ## Real content available
 | Fact | Source (page/file) | Where it lands |
 |---|---|---|
-| 186 confirmed live events (94 Online, 92 Fly-out, 0 Hungary before Task 3), 0 needs verification at 2026-12-20 probe | `/tmp/findr-task1-snapshot2.json`; live `GET /api/opportunities` | overview counts + deadline strip |
-| Source item counts: Devpost 148, MLH 24, Hack Club 14, all state ok | live `/api/opportunities` probe 2026-12-20 | source status ledger |
-| Track names Online / Fly-out / Hungary; travel support `not-stated` unless explicit | `docs/specs/hackathon-findr.md`, `docs/CONTEXT.md` | rail tabs, filters, detail metadata |
+| 195 confirmed live events (97 Online, 97 Fly-out, 1 Hungary), 2 Needs verification at 2026-12-20 probe | live `GET /api/opportunities` | overview counts + deadline strip |
+| Source item counts: Devpost 149, MLH 24, Hack Club 14, TAIKAI 1, Hackathon Hub 6, university 5, search disabled (missing keys) | live `/api/opportunities` probe 2026-12-20 | source status ledger |
+| Track names Online / Fly-out / Hungary; travel support `not-stated` unless explicit | `src/normalize.ts`, `docs/CONSTRAINTS.md` | rail tabs, filters, detail metadata |
 | Reference mechanism: top counts, hairline metric panels, segmented density marks, flat evidence table | user-supplied CommandCode Usage panel screenshot | overview, deadline strip, source ledger |
