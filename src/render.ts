@@ -1,14 +1,22 @@
 import type { Catalog } from "./cache";
-import type { Opportunity, SourceName, Track } from "./normalize";
+import type { EventFormat, Opportunity, SourceName, Track } from "./normalize";
 import { isValidOpportunityId } from "./saved";
 
 export type TrackFilter = "all" | Track;
+export type FormatFilter = "all" | EventFormat;
+export type EndsFilter = "any" | "week" | "month";
+export type SourceFilter = "all" | SourceName;
 
 export interface FinderQuery {
   track: TrackFilter;
   q: string;
   travelCovered: boolean;
   savedOnly: boolean;
+  format: FormatFilter;
+  ends: EndsFilter;
+  prizeOnly: boolean;
+  source: SourceFilter;
+  page: number;
   openId?: string;
 }
 
@@ -29,6 +37,7 @@ export interface DeadlineDensity {
 
 const DAY_MS = 86_400_000;
 const WEEK_MS = 7 * DAY_MS;
+export const PAGE_SIZE = 15;
 
 const SOURCE_LABELS: Record<SourceName, string> = {
   devpost: "Public hackathon API",
@@ -45,6 +54,34 @@ const TRACK_LABELS: Record<Track, string> = {
   flyout: "Fly-out",
   hungary: "Hungary",
 };
+
+const FORMAT_OPTIONS: Array<[FormatFilter, string]> = [
+  ["all", "All formats"],
+  ["online", "Online"],
+  ["in-person", "In person"],
+  ["hybrid", "Hybrid"],
+];
+
+const ENDS_OPTIONS: Array<[EndsFilter, string]> = [
+  ["any", "Any time"],
+  ["week", "Next 7 days"],
+  ["month", "Next 30 days"],
+];
+
+const SOURCE_NAMES = Object.keys(SOURCE_LABELS) as SourceName[];
+const SOURCE_OPTION_LABELS: Record<SourceName, string> = {
+  devpost: "Devpost",
+  mlh: "MLH",
+  hackclub: "Hack Club",
+  taikai: "TAIKAI",
+  hackathonhub: "Hackathon Hub",
+  university: "University pages",
+  search: "Web search",
+};
+
+function isSourceName(value: string | null): value is SourceName {
+  return value !== null && (SOURCE_NAMES as string[]).includes(value);
+}
 
 export function escapeHtml(value: unknown): string {
   return String(value ?? "").replace(
@@ -81,6 +118,19 @@ export function parseFinderQuery(params: URLSearchParams): FinderQuery {
   const travelRaw = params.get("travel");
   const travelCovered = travelRaw === "covered" || travelRaw === "on";
   const savedOnly = params.get("saved") === "1";
+  const formatRaw = params.get("format");
+  const format: FormatFilter =
+    formatRaw === "online" || formatRaw === "in-person" || formatRaw === "hybrid"
+      ? formatRaw
+      : "all";
+  const endsRaw = params.get("ends");
+  const ends: EndsFilter = endsRaw === "week" || endsRaw === "month" ? endsRaw : "any";
+  const prizeRaw = params.get("prize");
+  const prizeOnly = prizeRaw === "1" || prizeRaw === "on";
+  const sourceRaw = params.get("source");
+  const source: SourceFilter = isSourceName(sourceRaw) ? sourceRaw : "all";
+  const pageRaw = Number(params.get("page") ?? "1");
+  const page = Number.isInteger(pageRaw) && pageRaw > 0 ? Math.min(pageRaw, 10_000) : 1;
   const openRaw = params.get("open") ?? "";
   const openId = openRaw && isValidOpportunityId(openRaw) ? openRaw : undefined;
   return {
@@ -88,6 +138,11 @@ export function parseFinderQuery(params: URLSearchParams): FinderQuery {
     q,
     travelCovered,
     savedOnly,
+    format,
+    ends,
+    prizeOnly,
+    source,
+    page,
     ...(openId ? { openId } : {}),
   };
 }
@@ -98,6 +153,11 @@ export function toQueryString(query: FinderQuery): string {
   if (query.q) params.set("q", query.q);
   if (query.travelCovered) params.set("travel", "covered");
   if (query.savedOnly) params.set("saved", "1");
+  if (query.format !== "all") params.set("format", query.format);
+  if (query.ends !== "any") params.set("ends", query.ends);
+  if (query.prizeOnly) params.set("prize", "1");
+  if (query.source !== "all") params.set("source", query.source);
+  if (query.page > 1) params.set("page", String(query.page));
   if (query.openId) params.set("open", query.openId);
   return params.toString();
 }
@@ -113,7 +173,20 @@ function partialQuery(query: FinderQuery): string {
 }
 
 function trackQuery(query: FinderQuery, track: TrackFilter, savedOnly = false): FinderQuery {
-  return { ...query, track, savedOnly, openId: undefined };
+  return { ...query, track, savedOnly, page: 1, openId: undefined };
+}
+
+function hasActiveFilters(query: FinderQuery): boolean {
+  return (
+    query.track !== "all" ||
+    Boolean(query.q) ||
+    query.travelCovered ||
+    query.savedOnly ||
+    query.format !== "all" ||
+    query.ends !== "any" ||
+    query.prizeOnly ||
+    query.source !== "all"
+  );
 }
 
 function countTracks(items: Opportunity[]): Record<Track, number> {
@@ -150,10 +223,26 @@ function matchesSearch(item: Opportunity, q: string): boolean {
   return haystack.includes(q);
 }
 
-function matchesTrack(item: Opportunity, query: FinderQuery, savedIds: string[]): boolean {
+function matchesFilters(
+  item: Opportunity,
+  query: FinderQuery,
+  savedIds: string[],
+  nowMs: number,
+): boolean {
   if (query.track !== "all" && item.track !== query.track) return false;
   if (query.savedOnly && !savedIds.includes(item.id)) return false;
   if (query.travelCovered && item.travelSupport !== "covered") return false;
+  if (query.format !== "all" && item.format !== query.format) return false;
+  if (query.source !== "all" && !item.sources.some((source) => source.name === query.source)) {
+    return false;
+  }
+  if (query.prizeOnly && !(typeof item.prize === "number" && item.prize > 0)) return false;
+  if (query.ends !== "any") {
+    const closing = timestamp(item.endsAt ?? item.startsAt);
+    if (closing === undefined || closing < nowMs) return false;
+    const maxWindow = query.ends === "week" ? WEEK_MS : 30 * DAY_MS;
+    if (closing > nowMs + maxWindow) return false;
+  }
   return true;
 }
 
@@ -161,7 +250,7 @@ export function filterCatalog(
   catalog: Catalog,
   query: FinderQuery,
   savedIds: string[],
-  _now: Date,
+  now: Date,
 ): {
   confirmed: Opportunity[];
   needsVerification: Opportunity[];
@@ -169,8 +258,9 @@ export function filterCatalog(
   totalConfirmed: number;
 } {
   const q = normalizeSearch(query.q);
+  const nowMs = now.getTime();
   const confirmed = catalog.items
-    .filter((item) => matchesTrack(item, query, savedIds) && matchesSearch(item, q))
+    .filter((item) => matchesFilters(item, query, savedIds, nowMs) && matchesSearch(item, q))
     .sort((a, b) => {
       const aTime = timestamp(a.endsAt ?? a.startsAt) ?? Number.MAX_SAFE_INTEGER;
       const bTime = timestamp(b.endsAt ?? b.startsAt) ?? Number.MAX_SAFE_INTEGER;
@@ -180,7 +270,7 @@ export function filterCatalog(
   const needsVerification = query.savedOnly
     ? []
     : catalog.needsVerification
-        .filter((item) => matchesTrack(item, query, savedIds) && matchesSearch(item, q))
+        .filter((item) => matchesFilters(item, query, savedIds, nowMs) && matchesSearch(item, q))
         .sort((a, b) => a.title.localeCompare(b.title));
 
   return {
@@ -392,7 +482,11 @@ function emptyState(model: RenderModel): { title: string; copy: string } {
     query.track === "all" &&
     !query.q &&
     !query.travelCovered &&
-    !query.savedOnly
+    !query.savedOnly &&
+    query.format === "all" &&
+    query.ends === "any" &&
+    !query.prizeOnly &&
+    query.source === "all"
   ) {
     return {
       title: "Could not load live opportunities",
@@ -429,8 +523,55 @@ function emptyState(model: RenderModel): { title: string; copy: string } {
   };
 }
 
-function clearFiltersLink(query: FinderQuery): string {
-  return `<a class="btn btn--ghost" href="${escapeHtml(buildFinderUrl(trackQuery(query, "all", false)))}" hx-get="/partials/results" hx-target="#results-region" hx-swap="innerHTML" hx-indicator="#top-progress">Clear filters</a>`;
+function clearFiltersLink(): string {
+  return `<a class="btn btn--ghost" href="/">Clear filters</a>`;
+}
+
+function paginationItems(current: number, total: number): Array<number | "ellipsis"> {
+  if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+  const wanted = [...new Set([1, total, current - 1, current, current + 1])]
+    .filter((page) => page >= 1 && page <= total)
+    .sort((a, b) => a - b);
+  const out: Array<number | "ellipsis"> = [];
+  let previous = 0;
+  for (const page of wanted) {
+    if (previous > 0 && page - previous > 1) out.push("ellipsis");
+    out.push(page);
+    previous = page;
+  }
+  return out;
+}
+
+function renderPagination(
+  model: RenderModel,
+  total: number,
+  page: number,
+  totalPages: number,
+  startIndex: number,
+  endIndex: number,
+): string {
+  if (total === 0) return "";
+  const link = (targetPage: number, label: string, ariaLabel: string, rel?: string): string => {
+    const query = { ...model.query, page: targetPage, openId: undefined };
+    return `<a class="page-link" href="${escapeHtml(buildFinderUrl(query))}" hx-get="/partials/results${escapeHtml(partialQuery(query))}" hx-target="#results-region" hx-swap="innerHTML" hx-indicator="#top-progress" aria-label="${escapeHtml(ariaLabel)}"${rel ? ` rel="${rel}"` : ""}>${escapeHtml(label)}</a>`;
+  };
+  const pageItems = paginationItems(page, totalPages)
+    .map((entry) =>
+      entry === "ellipsis"
+        ? `<span class="page-ellipsis" aria-hidden="true">…</span>`
+        : entry === page
+          ? `<span class="page-link page-link--current" aria-current="page">${entry}</span>`
+          : link(entry, String(entry), `Page ${entry}`),
+    )
+    .join("");
+  return `<nav class="pagination" aria-label="Results pages">
+      <span class="pagination-info">Page ${page} of ${totalPages} (${startIndex}–${endIndex} of ${total})</span>
+      <div class="pagination-pages">
+        ${page > 1 ? link(page - 1, "Prev", "Previous page", "prev") : `<span class="page-link page-link--disabled" aria-disabled="true">Prev</span>`}
+        ${pageItems}
+        ${page < totalPages ? link(page + 1, "Next", "Next page", "next") : `<span class="page-link page-link--disabled" aria-disabled="true">Next</span>`}
+      </div>
+    </nav>`;
 }
 
 function staleNotice(catalog: Catalog): string {
@@ -447,21 +588,35 @@ function staleNotice(catalog: Catalog): string {
 
 export function renderResultsRegion(model: RenderModel): string {
   const filtered = filterCatalog(model.catalog, model.query, model.savedIds, model.now);
-  const activeFilters =
-    model.query.track !== "all" ||
-    Boolean(model.query.q) ||
-    model.query.travelCovered ||
-    model.query.savedOnly;
-  const countText = activeFilters
-    ? `${filtered.confirmed.length} of ${filtered.totalConfirmed} confirmed`
+  const totalMatched = filtered.confirmed.length;
+  const totalPages = Math.max(1, Math.ceil(totalMatched / PAGE_SIZE));
+  const page = Math.min(Math.max(1, model.query.page), totalPages);
+  const start = (page - 1) * PAGE_SIZE;
+  const pageItems = filtered.confirmed.slice(start, start + PAGE_SIZE);
+  const pagedModel =
+    page === model.query.page ? model : { ...model, query: { ...model.query, page } };
+  const countText = hasActiveFilters(model.query)
+    ? `${totalMatched} of ${filtered.totalConfirmed} confirmed`
     : `${filtered.totalConfirmed} confirmed`;
-  const rows = filtered.confirmed.map((item) => renderRow(item, model)).join("");
-  const showEmpty = filtered.confirmed.length === 0;
+  const rows = pageItems.map((item) => renderRow(item, pagedModel)).join("");
+  const showEmpty = totalMatched === 0;
   const empty = showEmpty ? emptyState(model) : undefined;
   const notice = model.notice
     ? `<div class="notice" role="status">${escapeHtml(model.notice)}</div>`
     : "";
-  const needsRows = filtered.needsVerification.map((item) => renderNeedsRow(item, model)).join("");
+  const pagination = showEmpty
+    ? ""
+    : renderPagination(
+        pagedModel,
+        totalMatched,
+        page,
+        totalPages,
+        start + 1,
+        start + pageItems.length,
+      );
+  const needsRows = filtered.needsVerification
+    .map((item) => renderNeedsRow(item, pagedModel))
+    .join("");
   const needsBody = needsRows
     ? `<ol class="rows rows--needs">${needsRows}</ol>`
     : `<p class="needs-body">No unverified leads right now. Crawl or search hits without a reliable date appear here with their source link, never inside the confirmed list.</p>`;
@@ -475,8 +630,8 @@ export function renderResultsRegion(model: RenderModel): string {
     </div>
     ${
       showEmpty
-        ? `<div class="empty-state" id="empty-state"><h3 id="empty-title">${escapeHtml(empty?.title)}</h3><p id="empty-copy">${escapeHtml(empty?.copy)}</p>${clearFiltersLink(model.query)}</div>`
-        : `<ol class="rows" id="rows">${rows}</ol>`
+        ? `<div class="empty-state" id="empty-state"><h3 id="empty-title">${escapeHtml(empty?.title)}</h3><p id="empty-copy">${escapeHtml(empty?.copy)}</p>${clearFiltersLink()}</div>`
+        : `<ol class="rows" id="rows">${rows}</ol>${pagination}`
     }
   </section>
   <section class="panel needs" aria-labelledby="needs-title">
@@ -578,19 +733,51 @@ function renderDensitySection(model: RenderModel): string {
 
 function renderFilterForm(model: RenderModel): string {
   const { query } = model;
-  return `<form class="filters" id="filters" role="search" method="get" action="/" aria-label="Filter opportunities" hx-get="/partials/results" hx-target="#results-region" hx-swap="innerHTML" hx-trigger="submit, input changed delay:250ms from:#q, change from:#travel" hx-indicator="#top-progress">
+  const formatOptions = FORMAT_OPTIONS.map(
+    ([value, label]) =>
+      `<option value="${escapeHtml(value)}"${query.format === value ? " selected" : ""}>${escapeHtml(label)}</option>`,
+  ).join("");
+  const endsOptions = ENDS_OPTIONS.map(
+    ([value, label]) =>
+      `<option value="${escapeHtml(value)}"${query.ends === value ? " selected" : ""}>${escapeHtml(label)}</option>`,
+  ).join("");
+  const sourceOptions = [
+    `<option value="all"${query.source === "all" ? " selected" : ""}>All sources</option>`,
+    ...SOURCE_NAMES.map(
+      (name) =>
+        `<option value="${escapeHtml(name)}"${query.source === name ? " selected" : ""}>${escapeHtml(SOURCE_OPTION_LABELS[name])}</option>`,
+    ),
+  ].join("");
+  return `<form class="filters" id="filters" role="search" method="get" action="/" aria-label="Filter opportunities" hx-get="/partials/results" hx-target="#results-region" hx-swap="innerHTML" hx-trigger="submit, input changed delay:250ms from:#q, change from:#travel, change from:#prize, change from:#format, change from:#ends, change from:#source" hx-indicator="#top-progress">
     <input type="hidden" id="track-input" name="track" value="${escapeHtml(query.track)}">
     <input type="hidden" id="saved-input" name="saved" value="${query.savedOnly ? "1" : "0"}">
     <div class="field">
       <label for="q">Search opportunities</label>
       <div class="input-wrap">${ICONS.search}<input id="q" name="q" type="search" value="${escapeHtml(query.q)}" placeholder="Title, theme, city or source" autocomplete="off"></div>
     </div>
+    <div class="field field--compact">
+      <label for="format">Format</label>
+      <select id="format" name="format" class="filter-select">${formatOptions}</select>
+    </div>
+    <div class="field field--compact">
+      <label for="ends">Ends</label>
+      <select id="ends" name="ends" class="filter-select">${endsOptions}</select>
+    </div>
+    <div class="field field--compact">
+      <label for="source">Source</label>
+      <select id="source" name="source" class="filter-select">${sourceOptions}</select>
+    </div>
     <label class="check" for="travel">
       <input id="travel" name="travel" type="checkbox" value="covered"${query.travelCovered ? " checked" : ""}>
       <span class="check-box" aria-hidden="true"></span>
       Travel covered
     </label>
-    ${clearFiltersLink(query)}
+    <label class="check" for="prize">
+      <input id="prize" name="prize" type="checkbox" value="1"${query.prizeOnly ? " checked" : ""}>
+      <span class="check-box" aria-hidden="true"></span>
+      Prize listed
+    </label>
+    ${clearFiltersLink()}
   </form>`;
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "findr-ui-smoke",
-  "description": "SSR + htmx core flow: keyboard focus and reduced motion, refresh cooldown, track filter, no-match empty state, clear, detail open/close, save, saved view removal, mobile rail.",
+  "description": "SSR + htmx core flow: keyboard focus and reduced motion, advanced filter controls, pagination, refresh cooldown, track filter, no-match empty state, clear, detail open/close, save, saved view removal, mobile rail.",
   "viewport": "desktop",
   "steps": [
     { "action": "wait", "selector": "#results-region .row" },
@@ -9,6 +9,15 @@
     { "action": "reducedMotion", "value": true },
     { "action": "expect", "selector": "#results-region .row", "noMotion": true },
     { "action": "reducedMotion", "value": false },
+    { "action": "expect", "selector": "#format", "visible": true },
+    { "action": "expect", "selector": "#ends", "visible": true },
+    { "action": "expect", "selector": "#source", "visible": true },
+    { "action": "expect", "selector": "#prize", "visible": true },
+    { "action": "expect", "selector": ".pagination", "visible": true },
+    { "action": "click", "selector": ".pagination a[rel='next']" },
+    { "action": "wait", "selector": ".pagination [aria-current='page']", "text": "2" },
+    { "action": "click", "selector": ".pagination a[rel='prev']" },
+    { "action": "wait", "selector": ".pagination [aria-current='page']", "text": "1" },
     { "action": "click", "selector": ".refresh-form button[type='submit']" },
     { "action": "wait", "selector": "#results-region .notice", "text": "Refresh available in" },
     { "action": "click", "selector": "#track-rail a[data-track='online']" },

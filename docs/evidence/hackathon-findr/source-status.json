@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-20T16:43:33.485Z",
-  "checkedAt": "2026-12-20T16:43:40.553Z",
+  "generatedAt": "2026-12-20T17:05:04.970Z",
+  "checkedAt": "2026-12-20T17:05:12.063Z",
   "stale": false,
   "counts": {
     "confirmed": 195,
@@ -24,49 +24,49 @@
       "name": "devpost",
       "state": "ok",
       "itemCount": 149,
-      "fetchedAt": "2026-12-20T16:43:33.485Z",
-      "lastSuccessAt": "2026-12-20T16:43:33.485Z"
+      "fetchedAt": "2026-12-20T17:05:04.970Z",
+      "lastSuccessAt": "2026-12-20T17:05:04.970Z"
     },
     {
       "name": "mlh",
       "state": "ok",
       "itemCount": 24,
-      "fetchedAt": "2026-12-20T16:43:33.485Z",
-      "lastSuccessAt": "2026-12-20T16:43:33.485Z"
+      "fetchedAt": "2026-12-20T17:05:04.970Z",
+      "lastSuccessAt": "2026-12-20T17:05:04.970Z"
     },
     {
       "name": "hackclub",
       "state": "ok",
       "itemCount": 14,
-      "fetchedAt": "2026-12-20T16:43:33.485Z",
-      "lastSuccessAt": "2026-12-20T16:43:33.485Z"
+      "fetchedAt": "2026-12-20T17:05:04.970Z",
+      "lastSuccessAt": "2026-12-20T17:05:04.970Z"
     },
     {
       "name": "taikai",
       "state": "ok",
       "itemCount": 1,
-      "fetchedAt": "2026-12-20T16:43:33.485Z",
-      "lastSuccessAt": "2026-12-20T16:43:33.485Z"
+      "fetchedAt": "2026-12-20T17:05:04.970Z",
+      "lastSuccessAt": "2026-12-20T17:05:04.970Z"
     },
     {
       "name": "hackathonhub",
       "state": "ok",
       "itemCount": 6,
-      "fetchedAt": "2026-12-20T16:43:33.485Z",
-      "lastSuccessAt": "2026-12-20T16:43:33.485Z"
+      "fetchedAt": "2026-12-20T17:05:04.970Z",
+      "lastSuccessAt": "2026-12-20T17:05:04.970Z"
     },
     {
       "name": "university",
       "state": "ok",
       "itemCount": 5,
-      "fetchedAt": "2026-12-20T16:43:33.485Z",
-      "lastSuccessAt": "2026-12-20T16:43:33.485Z"
+      "fetchedAt": "2026-12-20T17:05:04.970Z",
+      "lastSuccessAt": "2026-12-20T17:05:04.970Z"
     },
     {
       "name": "search",
       "state": "disabled",
       "itemCount": 0,
-      "fetchedAt": "2026-12-20T16:43:33.485Z",
+      "fetchedAt": "2026-12-20T17:05:04.970Z",
       "note": "Google Programmable Search disabled: missing GOOGLE_CSE_API_KEY, GOOGLE_CSE_CX"
     }
   ],

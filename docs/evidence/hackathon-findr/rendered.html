@@ -56,7 +56,7 @@ body {
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
-button, input { font: inherit; }
+button, input, select { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
 h1, h2, h3, p, ol, ul { margin: 0; }
@@ -198,7 +198,14 @@ h1 { font-size: var(--fs-28); font-weight: 600; line-height: 1.2; letter-spacing
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px;
 }
 .field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; min-width: 0; }
+.field--compact { flex: 0 1 148px; min-width: 130px; }
 .field label { font-family: var(--font-mono); font-size: var(--fs-12); color: var(--text-muted); }
+.filter-select {
+  width: 100%; height: 44px; padding: 0 32px 0 10px;
+  background: var(--bg); color: var(--text); border: 1px solid var(--border-control); border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: var(--fs-12); color-scheme: dark;
+}
+.filter-select:focus { border-color: var(--main); }
 .input-wrap { position: relative; }
 .input-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted); pointer-events: none; }
 input[type="search"] {
@@ -229,6 +236,24 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
 #results-region { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .rows { list-style: none; padding: 0; }
+.pagination {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 16px; border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-mono); font-size: var(--fs-12); color: var(--text-muted);
+}
+.pagination-info { color: var(--text-muted); }
+.pagination-pages { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.page-link {
+  min-height: 36px; min-width: 36px; padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border-control); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text); text-decoration: none;
+  transition: background-color var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out), border-color var(--dur-state) var(--ease-out);
+}
+.page-link:hover { background: var(--surface-hover); border-color: var(--main); }
+.page-link--current { background: var(--main-subtle); border-color: var(--main); color: var(--text); }
+.page-link--disabled { color: var(--text-muted); border-color: var(--border); cursor: not-allowed; }
+.page-ellipsis { color: var(--text-muted); padding: 0 2px; }
 .row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px;
   padding: 12px 16px; border-bottom: 1px solid var(--border-subtle);
@@ -352,8 +377,8 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
   .stat-value { font-size: var(--fs-28); }
   .stat-caption { display: none; }
   .filters { flex-direction: column; align-items: stretch; padding: 12px; }
-  .field { flex: 0 0 auto; }
-  input[type="search"] { font-size: var(--fs-16); }
+  .field, .field--compact { flex: 0 0 auto; min-width: 0; }
+  input[type="search"], .filter-select { font-size: var(--fs-16); }
   .check { min-height: 44px; }
   .filters .btn { width: 100%; }
   .icon-btn { width: 44px; height: 44px; }
@@ -363,6 +388,8 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
   .deadline { text-align: left; }
   .row-actions { justify-content: flex-start; }
   .save-btn, .source-link { min-height: 44px; }
+  .pagination { padding: 12px; }
+  .page-link { min-height: 44px; min-width: 44px; }
   .detail { padding: 14px 12px; }
   .source-row { grid-template-columns: 12px minmax(0, 1fr) auto; gap: 4px 8px; padding: 12px; }
   .source-note { grid-column: 2 / -1; }
@@ -393,7 +420,7 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
         <span class="wordmark">findr<span>/</span></span>
         <span class="top-crumb">Finder</span>
         <span class="topbar-spacer"></span>
-        <span class="top-status"><span class="status-dot"></span><span class="top-status-long">Sources checked <span id="top-checked">20 Dec 2026 at 16:36 UTC</span></span><span class="top-status-short">Live</span></span>
+        <span class="top-status"><span class="status-dot"></span><span class="top-status-long">Sources checked <span id="top-checked">20 Dec 2026 at 17:03 UTC</span></span><span class="top-status-short">Live</span></span>
         <span id="top-progress" class="htmx-indicator top-indicator" role="status">Updating…</span>
         <form class="refresh-form" method="post" action="/refresh" hx-post="/refresh" hx-target="#results-region" hx-swap="innerHTML" hx-indicator="#top-progress">
           <input type="hidden" name="redirect" value="/?q=MCA+2026+projects">
@@ -402,11 +429,11 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
       </header>
       <main class="main">
         <div class="intro">
-          <p class="mono-label" data-source="GET /api/opportunities 20 Dec 2026 at 16:36 UTC">Live catalog, checked 20 Dec 2026 at 16:36 UTC</p>
+          <p class="mono-label" data-source="GET /api/opportunities 20 Dec 2026 at 17:03 UTC">Live catalog, checked 20 Dec 2026 at 17:03 UTC</p>
           <h1>Hackathon finder</h1>
           <p class="lede">Find online, fly-out and Hungarian hackathons without checking ten tabs. Every listing links to its official page and names where it came from.</p>
         </div>
-        <section id="overview" aria-labelledby="overview-title" data-source="GET /api/opportunities 20 Dec 2026 at 16:36 UTC"><h2 class="sr-only" id="overview-title">Overview</h2>
+        <section id="overview" aria-labelledby="overview-title" data-source="GET /api/opportunities 20 Dec 2026 at 17:03 UTC"><h2 class="sr-only" id="overview-title">Overview</h2>
     <div class="overview">
       <a class="stat-card" data-track="online" href="/?track=online&amp;q=MCA+2026+projects" hx-get="/partials/results?track=online&q=MCA+2026+projects" hx-target="#results-region" hx-swap="innerHTML" hx-indicator="#top-progress">
       <span class="stat-top"><span class="status-dot status-dot--main"></span>Online</span>
@@ -415,7 +442,7 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
     </a>
       <a class="stat-card" data-track="flyout" href="/?track=flyout&amp;q=MCA+2026+projects" hx-get="/partials/results?track=flyout&q=MCA+2026+projects" hx-target="#results-region" hx-swap="innerHTML" hx-indicator="#top-progress">
       <span class="stat-top"><span class="status-dot status-dot--info"></span>Fly-out</span>
-      <span class="stat-value">96</span>
+      <span class="stat-value">97</span>
       <span class="stat-caption">international in-person or hybrid</span>
     </a>
       <a class="stat-card" data-track="hungary" href="/?track=hungary&amp;q=MCA+2026+projects" hx-get="/partials/results?track=hungary&q=MCA+2026+projects" hx-target="#results-region" hx-swap="innerHTML" hx-indicator="#top-progress">
@@ -424,7 +451,7 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
       <span class="stat-caption">confirmed in the current snapshot</span>
     </a>
     </div></section>
-        <section class="panel density-panel" aria-labelledby="density-title" data-source="GET /api/opportunities 2026-12-20T16:36:08.829Z">
+        <section class="panel density-panel" aria-labelledby="density-title" data-source="GET /api/opportunities 2026-12-20T17:03:57.913Z">
     <div class="section-head">
       <div>
         <h2 id="density-title">Deadline density</h2>
@@ -435,19 +462,36 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
     <ol class="density" aria-label="Confirmed deadlines per week for the next 12 weeks"><li class="density-item" title="Week of 14 Dec: 3 deadlines" aria-label="Week of 14 Dec: 3 deadlines"><span class="density-bar lvl-1"></span></li><li class="density-item" title="Week of 21 Dec: 27 deadlines" aria-label="Week of 21 Dec: 27 deadlines"><span class="density-bar lvl-5"></span></li><li class="density-item" title="Week of 28 Dec: 13 deadlines" aria-label="Week of 28 Dec: 13 deadlines"><span class="density-bar lvl-3"></span></li><li class="density-item" title="Week of 04 Jan: 19 deadlines" aria-label="Week of 04 Jan: 19 deadlines"><span class="density-bar lvl-4"></span></li><li class="density-item" title="Week of 11 Jan: 25 deadlines" aria-label="Week of 11 Jan: 25 deadlines"><span class="density-bar lvl-5"></span></li><li class="density-item" title="Week of 18 Jan: 16 deadlines" aria-label="Week of 18 Jan: 16 deadlines"><span class="density-bar lvl-3"></span></li><li class="density-item" title="Week of 25 Jan: 16 deadlines" aria-label="Week of 25 Jan: 16 deadlines"><span class="density-bar lvl-3"></span></li><li class="density-item" title="Week of 01 Feb: 11 deadlines" aria-label="Week of 01 Feb: 11 deadlines"><span class="density-bar lvl-3"></span></li><li class="density-item" title="Week of 08 Feb: 7 deadlines" aria-label="Week of 08 Feb: 7 deadlines"><span class="density-bar lvl-2"></span></li><li class="density-item" title="Week of 15 Feb: 10 deadlines" aria-label="Week of 15 Feb: 10 deadlines"><span class="density-bar lvl-2"></span></li><li class="density-item" title="Week of 22 Feb: 7 deadlines" aria-label="Week of 22 Feb: 7 deadlines"><span class="density-bar lvl-2"></span></li><li class="density-item" title="Week of 01 Mar: 6 deadlines" aria-label="Week of 01 Mar: 6 deadlines"><span class="density-bar lvl-2"></span></li></ol>
     <div class="density-axis"><span>14 Dec</span><span>07 Mar</span></div>
   </section>
-        <form class="filters" id="filters" role="search" method="get" action="/" aria-label="Filter opportunities" hx-get="/partials/results" hx-target="#results-region" hx-swap="innerHTML" hx-trigger="submit, input changed delay:250ms from:#q, change from:#travel" hx-indicator="#top-progress">
+        <form class="filters" id="filters" role="search" method="get" action="/" aria-label="Filter opportunities" hx-get="/partials/results" hx-target="#results-region" hx-swap="innerHTML" hx-trigger="submit, input changed delay:250ms from:#q, change from:#travel, change from:#prize, change from:#format, change from:#ends, change from:#source" hx-indicator="#top-progress">
     <input type="hidden" id="track-input" name="track" value="all">
     <input type="hidden" id="saved-input" name="saved" value="0">
     <div class="field">
       <label for="q">Search opportunities</label>
       <div class="input-wrap"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m12.5 12.5 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><input id="q" name="q" type="search" value="MCA 2026 projects" placeholder="Title, theme, city or source" autocomplete="off"></div>
     </div>
+    <div class="field field--compact">
+      <label for="format">Format</label>
+      <select id="format" name="format" class="filter-select"><option value="all" selected>All formats</option><option value="online">Online</option><option value="in-person">In person</option><option value="hybrid">Hybrid</option></select>
+    </div>
+    <div class="field field--compact">
+      <label for="ends">Ends</label>
+      <select id="ends" name="ends" class="filter-select"><option value="any" selected>Any time</option><option value="week">Next 7 days</option><option value="month">Next 30 days</option></select>
+    </div>
+    <div class="field field--compact">
+      <label for="source">Source</label>
+      <select id="source" name="source" class="filter-select"><option value="all" selected>All sources</option><option value="devpost">Devpost</option><option value="mlh">MLH</option><option value="hackclub">Hack Club</option><option value="taikai">TAIKAI</option><option value="hackathonhub">Hackathon Hub</option><option value="university">University pages</option><option value="search">Web search</option></select>
+    </div>
     <label class="check" for="travel">
       <input id="travel" name="travel" type="checkbox" value="covered">
       <span class="check-box" aria-hidden="true"></span>
       Travel covered
     </label>
-    <a class="btn btn--ghost" href="/?q=MCA+2026+projects" hx-get="/partials/results" hx-target="#results-region" hx-swap="innerHTML" hx-indicator="#top-progress">Clear filters</a>
+    <label class="check" for="prize">
+      <input id="prize" name="prize" type="checkbox" value="1">
+      <span class="check-box" aria-hidden="true"></span>
+      Prize listed
+    </label>
+    <a class="btn btn--ghost" href="/">Clear filters</a>
   </form>
         <div class="workspace">
           <div id="results-region">
@@ -455,7 +499,7 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
   <section class="panel results" aria-labelledby="results-title">
     <div class="section-head">
       <h2 id="results-title">Opportunities</h2>
-      <span class="section-meta" id="result-count">1 of 194 confirmed</span>
+      <span class="section-meta" id="result-count">1 of 195 confirmed</span>
     </div>
     <ol class="rows" id="rows"><li class="row" data-id="op_d3708b9ed7f4">
     <div class="row-main">
@@ -485,7 +529,14 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
         <a class="source-link" href="https://mca-2026-projects.devpost.com/" target="_blank" rel="noopener noreferrer" aria-label="Open event for MCA 2026 projects"><span>Open event</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 4H4v12h12v-4M10 10l6-6M11 4h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
       </div>
     </div>
-  </li></ol>
+  </li></ol><nav class="pagination" aria-label="Results pages">
+      <span class="pagination-info">Page 1 of 1 (1–1 of 1)</span>
+      <div class="pagination-pages">
+        <span class="page-link page-link--disabled" aria-disabled="true">Prev</span>
+        <span class="page-link page-link--current" aria-current="page">1</span>
+        <span class="page-link page-link--disabled" aria-disabled="true">Next</span>
+      </div>
+    </nav>
   </section>
   <section class="panel needs" aria-labelledby="needs-title">
     <div class="section-head">
@@ -500,11 +551,11 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
       <p>Open a listing title to inspect its deadline, track and verification before leaving for the official page.</p>
     </div></aside>
         </div>
-        <footer class="panel sources" id="sources-panel" aria-labelledby="sources-title" data-source="GET /api/opportunities 20 Dec 2026 at 16:36 UTC"><div class="section-head">
+        <footer class="panel sources" id="sources-panel" aria-labelledby="sources-title" data-source="GET /api/opportunities 20 Dec 2026 at 17:03 UTC"><div class="section-head">
       <h2 id="sources-title">Source status</h2>
-      <span class="section-meta" id="sources-checked">Last checked 20 Dec 2026 at 16:36 UTC</span>
+      <span class="section-meta" id="sources-checked">Last checked 20 Dec 2026 at 17:03 UTC</span>
     </div>
-    <ul class="source-list"><li class="source-row"><span class="status-dot"></span><strong>devpost</strong><span class="source-state source-state--ok">ok</span><span class="source-note">149 items from Public hackathon API</span></li><li class="source-row"><span class="status-dot"></span><strong>mlh</strong><span class="source-state source-state--ok">ok</span><span class="source-note">24 items from MLH season schedule</span></li><li class="source-row"><span class="status-dot"></span><strong>hackclub</strong><span class="source-state source-state--ok">ok</span><span class="source-note">14 items from Hack Club events API</span></li><li class="source-row"><span class="status-dot"></span><strong>taikai</strong><span class="source-state source-state--ok">ok</span><span class="source-note">1 items from TAIKAI public GraphQL</span></li><li class="source-row"><span class="status-dot"></span><strong>hackathonhub</strong><span class="source-state source-state--ok">ok</span><span class="source-note">6 items from Hackathon Hub public pages</span></li><li class="source-row"><span class="status-dot"></span><strong>university</strong><span class="source-state source-state--ok">ok</span><span class="source-note">4 items from Hungarian university and organizer pages</span></li><li class="source-row"><span class="status-dot status-dot--muted"></span><strong>search</strong><span class="source-state source-state--disabled">disabled</span><span class="source-note">Official Google Programmable Search: Google Programmable Search disabled: missing GOOGLE_CSE_API_KEY, GOOGLE_CSE_CX</span></li></ul></footer>
+    <ul class="source-list"><li class="source-row"><span class="status-dot"></span><strong>devpost</strong><span class="source-state source-state--ok">ok</span><span class="source-note">149 items from Public hackathon API</span></li><li class="source-row"><span class="status-dot"></span><strong>mlh</strong><span class="source-state source-state--ok">ok</span><span class="source-note">24 items from MLH season schedule</span></li><li class="source-row"><span class="status-dot"></span><strong>hackclub</strong><span class="source-state source-state--ok">ok</span><span class="source-note">14 items from Hack Club events API</span></li><li class="source-row"><span class="status-dot"></span><strong>taikai</strong><span class="source-state source-state--ok">ok</span><span class="source-note">1 items from TAIKAI public GraphQL</span></li><li class="source-row"><span class="status-dot"></span><strong>hackathonhub</strong><span class="source-state source-state--ok">ok</span><span class="source-note">6 items from Hackathon Hub public pages</span></li><li class="source-row"><span class="status-dot"></span><strong>university</strong><span class="source-state source-state--ok">ok</span><span class="source-note">5 items from Hungarian university and organizer pages</span></li><li class="source-row"><span class="status-dot status-dot--muted"></span><strong>search</strong><span class="source-state source-state--disabled">disabled</span><span class="source-note">Official Google Programmable Search: Google Programmable Search disabled: missing GOOGLE_CSE_API_KEY, GOOGLE_CSE_CX</span></li></ul></footer>
       </main>
     </div>
   </div>

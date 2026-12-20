@@ -237,8 +237,20 @@ async function main(): Promise<void> {
       home.includes('data-track="online"') &&
       home.includes('data-track="flyout"') &&
       home.includes('data-track="hungary"') &&
+      home.includes('id="format"') &&
+      home.includes('id="ends"') &&
+      home.includes('id="source"') &&
+      home.includes('id="prize"') &&
+      home.includes('class="pagination"') &&
       home.includes("Source status"),
-    "SSR finder includes tracks, results, detail, sources and vendored htmx",
+    "SSR finder includes tracks, advanced filters, pagination, detail, sources and vendored htmx",
+  );
+  const pageTwoRes = await fetch(`${base}/?page=2`);
+  const pageTwoHtml = await pageTwoRes.text();
+  record(
+    pageTwoRes.status === 200 && pageTwoHtml.includes("Page 2 of"),
+    "GET /?page=2 renders the second results page",
+    `${pageTwoRes.status}`,
   );
 
   const cssRes = await fetch(`${base}/styles.css`);

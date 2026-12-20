@@ -4,7 +4,9 @@ import { normalizeOpportunity, type Opportunity, type RawOpportunity } from "./n
 import {
   buildFinderUrl,
   computeDeadlineDensity,
+  type FinderQuery,
   filterCatalog,
+  PAGE_SIZE,
   parseFinderQuery,
   type RenderModel,
   renderDetailInner,
@@ -119,10 +121,25 @@ function catalogFixture(): Catalog {
   };
 }
 
+function query(overrides: Partial<FinderQuery> = {}): FinderQuery {
+  return {
+    track: "all",
+    q: "",
+    travelCovered: false,
+    savedOnly: false,
+    format: "all",
+    ends: "any",
+    prizeOnly: false,
+    source: "all",
+    page: 1,
+    ...overrides,
+  };
+}
+
 function model(overrides: Partial<RenderModel> = {}): RenderModel {
   return {
     catalog: catalogFixture(),
-    query: { track: "all", q: "", travelCovered: false, savedOnly: false },
+    query: query(),
     savedIds: [],
     now,
     ...overrides,
@@ -131,32 +148,58 @@ function model(overrides: Partial<RenderModel> = {}): RenderModel {
 
 describe("parseFinderQuery and buildFinderUrl", () => {
   test("clamps invalid params and trims search", () => {
-    const query = parseFinderQuery(
-      new URLSearchParams("track=bogus&q=%20ai%20&travel=covered&saved=1&open=op_aaaaaaaaaaaa"),
+    const parsed = parseFinderQuery(
+      new URLSearchParams(
+        "track=bogus&q=%20ai%20&travel=covered&saved=1&format=bad&ends=year&prize=no&source=bogus&page=-2&open=op_aaaaaaaaaaaa",
+      ),
     );
-    expect(query).toEqual({
+    expect(parsed).toEqual({
       track: "all",
       q: "ai",
       travelCovered: true,
       savedOnly: true,
+      format: "all",
+      ends: "any",
+      prizeOnly: false,
+      source: "all",
+      page: 1,
       openId: "op_aaaaaaaaaaaa",
     });
   });
 
   test("round-trips canonical URL params", () => {
-    const query = parseFinderQuery(
+    const parsed = parseFinderQuery(
       new URLSearchParams("track=flyout&q=toronto&travel=covered&saved=1"),
     );
-    expect(buildFinderUrl(query)).toBe("/?track=flyout&q=toronto&travel=covered&saved=1");
+    expect(buildFinderUrl(parsed)).toBe("/?track=flyout&q=toronto&travel=covered&saved=1");
     expect(buildFinderUrl(parseFinderQuery(new URLSearchParams()))).toBe("/");
+
+    const advanced = parseFinderQuery(
+      new URLSearchParams(
+        "format=hybrid&ends=week&prize=1&source=taikai&page=3&travel=covered&track=flyout",
+      ),
+    );
+    expect(advanced).toEqual({
+      track: "flyout",
+      q: "",
+      travelCovered: true,
+      savedOnly: false,
+      format: "hybrid",
+      ends: "week",
+      prizeOnly: true,
+      source: "taikai",
+      page: 3,
+    });
+    expect(buildFinderUrl(advanced)).toBe(
+      "/?track=flyout&travel=covered&format=hybrid&ends=week&prize=1&source=taikai&page=3",
+    );
   });
 });
 
 describe("filterCatalog", () => {
   test("filters by track and sorts confirmed by nearest deadline", () => {
     const catalog = catalogFixture();
-    const query = { track: "online" as const, q: "", travelCovered: false, savedOnly: false };
-    const result = filterCatalog(catalog, query, [], now);
+    const result = filterCatalog(catalog, query({ track: "online" }), [], now);
     expect(result.confirmed.map((i) => i.title)).toEqual([
       "AI Online Hack",
       "Design Sprint",
@@ -168,31 +211,64 @@ describe("filterCatalog", () => {
 
   test("searches case/accent-insensitively across location and themes", () => {
     const catalog = catalogFixture();
-    const query = { track: "all" as const, q: "TORONTO", travelCovered: false, savedOnly: false };
-    expect(filterCatalog(catalog, query, [], now).confirmed.map((i) => i.title)).toEqual([
-      "Fly Out Hack",
-    ]);
-    const themeQuery = { ...query, q: "machine learning" };
-    expect(filterCatalog(catalog, themeQuery, [], now).confirmed[0]?.title).toBe("AI Online Hack");
+    expect(
+      filterCatalog(catalog, query({ q: "TORONTO" }), [], now).confirmed.map((i) => i.title),
+    ).toEqual(["Fly Out Hack"]);
+    expect(
+      filterCatalog(catalog, query({ q: "machine learning" }), [], now).confirmed[0]?.title,
+    ).toBe("AI Online Hack");
   });
 
   test("filters travel covered, saved, and keeps needs-verification separate", () => {
     const catalog = catalogFixture();
-    const travel = { track: "all" as const, q: "", travelCovered: true, savedOnly: false };
-    expect(filterCatalog(catalog, travel, [], now).confirmed.map((i) => i.title)).toEqual([
-      "Fly Out Hack",
-    ]);
+    expect(
+      filterCatalog(catalog, query({ travelCovered: true }), [], now).confirmed.map((i) => i.title),
+    ).toEqual(["Fly Out Hack"]);
 
     const savedId = catalog.items[1]?.id ?? "";
-    const saved = { track: "all" as const, q: "", travelCovered: false, savedOnly: true };
-    expect(filterCatalog(catalog, saved, [savedId], now).confirmed.map((i) => i.title)).toEqual([
-      "Design Sprint",
-    ]);
+    expect(
+      filterCatalog(catalog, query({ savedOnly: true }), [savedId], now).confirmed.map(
+        (i) => i.title,
+      ),
+    ).toEqual(["Design Sprint"]);
 
-    const hungary = { track: "hungary" as const, q: "", travelCovered: false, savedOnly: false };
-    const hun = filterCatalog(catalog, hungary, [], now);
+    const hun = filterCatalog(catalog, query({ track: "hungary" }), [], now);
     expect(hun.confirmed.map((i) => i.title)).toEqual(["Stoczek <Hack> & BME"]);
     expect(hun.needsVerification.map((i) => i.title)).toEqual(["Undated BME Lead"]);
+  });
+
+  test("filters format, source, prize and closing windows", () => {
+    const catalog = catalogFixture();
+    const hybrid = item({
+      title: "Hybrid Prize Hack",
+      source: "taikai",
+      sourceUrl: "https://api.taikai.network/api/graphql",
+      url: "https://hybrid.example/",
+      format: "hybrid",
+      country: "DE",
+      location: "Berlin",
+      startsAt: "2027-01-15T09:00:00.000Z",
+      endsAt: "2027-01-16T18:00:00.000Z",
+      prize: 5000,
+      currency: "USD",
+    });
+    const extended = { ...catalog, items: [...catalog.items, hybrid] };
+
+    expect(
+      filterCatalog(extended, query({ format: "hybrid" }), [], now).confirmed.map((i) => i.title),
+    ).toEqual(["Hybrid Prize Hack"]);
+    expect(
+      filterCatalog(extended, query({ source: "taikai" }), [], now).confirmed.map((i) => i.title),
+    ).toEqual(["Hybrid Prize Hack"]);
+    expect(
+      filterCatalog(extended, query({ prizeOnly: true }), [], now).confirmed.map((i) => i.title),
+    ).toEqual(["Hybrid Prize Hack"]);
+    expect(
+      filterCatalog(extended, query({ ends: "week" }), [], now).confirmed.map((i) => i.title),
+    ).toEqual(["AI Online Hack", "Design Sprint"]);
+    expect(
+      filterCatalog(extended, query({ ends: "month" }), [], now).confirmed.map((i) => i.title),
+    ).toEqual(["AI Online Hack", "Design Sprint", "Fly Out Hack", "Hybrid Prize Hack"]);
   });
 });
 
@@ -230,6 +306,11 @@ describe("renderPage", () => {
     expect(html).toContain('id="rail-saved-count"');
     expect(html).toContain('id="results-region"');
     expect(html).toContain('id="detail"');
+    expect(html).toContain('id="format"');
+    expect(html).toContain('id="ends"');
+    expect(html).toContain('id="source"');
+    expect(html).toContain('id="prize"');
+    expect(html).toContain('class="pagination"');
     expect(html).toContain("Needs verification");
     expect(html).toContain("Undated BME Lead");
     expect(html).toContain("Official Google Programmable Search");
@@ -311,9 +392,7 @@ describe("renderPage", () => {
 
 describe("renderPartialResults and renderDetailInner", () => {
   test("partial returns results plus OOB nav, overview and filter state", () => {
-    const html = renderPartialResults(
-      model({ query: { track: "flyout", q: "", travelCovered: false, savedOnly: false } }),
-    );
+    const html = renderPartialResults(model({ query: query({ track: "flyout" }) }));
     expect(html).not.toContain("<!doctype html>");
     expect(html).toContain("Fly Out Hack");
     expect(html).toContain('hx-swap-oob="innerHTML"');
@@ -331,13 +410,7 @@ describe("renderPartialResults and renderDetailInner", () => {
     const html = renderDetailInner(
       model({
         catalog,
-        query: {
-          track: "hungary",
-          q: "",
-          travelCovered: false,
-          savedOnly: false,
-          openId: open?.id,
-        },
+        query: query({ track: "hungary", openId: open?.id }),
       }),
     );
     expect(html).toContain("Stoczek &lt;Hack&gt; &amp; BME");
@@ -356,5 +429,42 @@ describe("renderPartialResults and renderDetailInner", () => {
     const html = renderDetailInner(model());
     expect(html).toContain("Select an opportunity");
     expect(html).not.toContain("Close detail");
+  });
+
+  test("renders advanced filter controls and pagination with effective page clamping", () => {
+    const base = catalogFixture();
+    const items = Array.from({ length: PAGE_SIZE + 3 }, (_, index) =>
+      item({
+        title: `Paged ${String(index + 1).padStart(2, "0")}`,
+        source: "mlh",
+        sourceUrl: "https://www.mlh.com/seasons/2027/events",
+        url: `https://paged${index + 1}.example/`,
+        format: "in-person",
+        country: "CA",
+        location: "Toronto",
+        startsAt: "2027-01-10T09:00:00.000Z",
+        endsAt: "2027-01-12T18:00:00.000Z",
+      }),
+    );
+    const catalog = { ...base, items, needsVerification: [] };
+    const html = renderPartialResults(
+      model({ catalog, query: query({ format: "in-person", source: "mlh", page: 99 }) }),
+    );
+    expect(html).toContain("Page 2 of 2 (16–18 of 18)");
+    expect(html.match(/<li class="row"/g)).toHaveLength(3);
+    expect(html).toContain("Paged 16");
+    expect(html).not.toContain("Paged 15");
+    expect(html).toContain('aria-current="page">2');
+    expect(html).toContain('rel="prev"');
+    expect(html).toContain('href="/?format=in-person&amp;source=mlh"');
+    expect(html).toContain('aria-disabled="true">Next');
+
+    const firstPage = renderPartialResults(
+      model({ catalog, query: query({ format: "in-person", source: "mlh" }) }),
+    );
+    expect(firstPage).toContain("Page 1 of 2 (1–15 of 18)");
+    expect(firstPage).toContain('rel="next"');
+    expect(firstPage).toContain('href="/?format=in-person&amp;source=mlh&amp;page=2"');
+    expect(firstPage).toContain('aria-disabled="true">Prev');
   });
 });

@@ -223,9 +223,6 @@ check_full() {
   require_file "$dir/acceptance.log" 100 "acceptance.log"
   require_grep "$dir/acceptance.log" 'ACCEPT PASS' "acceptance.log missing ACCEPT PASS"
   require_no_grep "$dir/acceptance.log" '^FAIL ' "acceptance.log contains a failing check"
-
-  require_png "$dir/prototype/desktop-1440.png" 5000 "prototype/desktop-1440.png"
-  require_png "$dir/prototype/mobile-390.png" 5000 "prototype/mobile-390.png"
 }
 
 case "$tier" in

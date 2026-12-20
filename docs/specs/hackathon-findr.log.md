@@ -137,8 +137,22 @@
   - `perf.json` -> warm local Chrome/WebKit metrics LCP 164 ms, CLS 0, INP 40 ms, FCP 164 ms, TTFB 29 ms; server timings GET / 14.4 ms, /api/opportunities 0.8 ms
 - Notes: `bun run accept` refreshes live data evidence (`api-opportunities.json`, `source-status.json`, `acceptance.log`); UI evidence is refreshed by `bun run ui:check`. Both screenshots visually reviewed; product-ui `design_lint.py --style STYLE.md` reports 0 failures/0 warnings.
 
+## Follow-up — pagination and filters
+- Files: `src/render.ts`, `public/styles.css`, `src/{render,server.ui}.test.ts`, `scripts/accept.ts`, `scripts/check-evidence.sh`, `docs/evidence/hackathon-findr/{flows.json,rendered.html,check.log,design-lint.txt,desktop-dark.png,mobile-dark.png,acceptance.log}`, `README.md`, `AGENTS.md`, removed internal planning/research/process docs and obsolete prototype screenshots.
+- Decisions:
+  - Paginate confirmed opportunities at 15/page with `page` URL state clamped to the last available page; track switches reset page, filters round-trip through htmx partials/detail/save links | `src/render.ts`, `render.test.ts`, `server.ui.test.ts` | reversible: yes
+  - Add URL-synced filters: `format=online|in-person|hybrid`, `ends=week|month`, `prize=1`, `source=<source>`; search/track/saved/travel remain; clear filters does a full reset | `render.test.ts` 4 new filter cases, `ui:check` 43-step flow | reversible: yes
+  - Removed process/planning docs (`workplace-plan`, plan, context, exemplars, feature-map, mistakes, program, decisions, task3 research) and prototype screenshots; kept README/AGENTS/STYLE, operational security/config/constraints, spec/log and proof evidence | `find docs -maxdepth 3 -type f`; `check-evidence.sh full` | reversible: yes (git history)
+- Checks:
+  - `bun test` -> PASS 100 tests across 14 files
+  - `bun run lint` -> PASS 33 files, no fixes
+  - `bun run typecheck` -> PASS
+  - `bun run ui:check` -> PASS design_lint 1 file 0 failures 0 warnings; desktop 1440x900 dark ok; mobile 390x844 dark ok; flow `findr-ui-smoke` ok (43 steps); screenshots reviewed
+  - `bun run accept` -> PASS 29 checks + `ACCEPT PASS` (includes advanced filter controls, pagination and `GET /?page=2`)
+  - `sh scripts/check-evidence.sh full` -> PASS
+
 ## Resume
 - branch: `spec/hackathon-findr`
-- last green check: `sh verify.sh` -> PASS (lint 33 files, typecheck, 97 tests, build, 28 acceptance checks, full evidence check) after Task 5
+- last green check: `sh verify.sh` -> PASS (lint 33 files, typecheck, 100 tests, build, 29 acceptance checks, full evidence check) after pagination/filter follow-up
 - next task: none — spec Status: done
 - open question: none

@@ -114,6 +114,21 @@ describe("UI routes", () => {
     expect(html).toContain('value="flyout"');
   });
 
+  test("advanced filters and page survive the partial canonical URL", async () => {
+    const { catalog } = sampleCatalog();
+    const app = createApp({ store: fakeStore(catalog), now: () => now });
+    const response = await app(
+      new Request(
+        "http://localhost/partials/results?format=in-person&ends=week&prize=1&source=mlh&page=2",
+        { headers: { "HX-Request": "true" } },
+      ),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("hx-push-url")).toBe(
+      "/?format=in-person&ends=week&prize=1&source=mlh&page=2",
+    );
+  });
+
   test("detail partials return item content or placeholder and set the pushed URL", async () => {
     const { catalog, id, otherId } = sampleCatalog();
     const app = createApp({ store: fakeStore(catalog), now: () => now });

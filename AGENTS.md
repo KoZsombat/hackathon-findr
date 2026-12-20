@@ -8,7 +8,6 @@
 - `src/fixtures/` — recorded real payload snippets for deterministic tests.
 - `public/` — hand-authored CSS, favicon and vendored htmx (no CDN, no custom client JS).
 - `docs/specs/hackathon-findr.md` — authoritative spec and acceptance (`bun run accept`).
-- `docs/specs/hackathon-findr.plan.md` — design sketch, seams and failure modes.
 - `docs/specs/hackathon-findr.log.md` — state, decisions, cost and resume block.
 
 ## Commands

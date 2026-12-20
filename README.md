@@ -22,4 +22,4 @@ bun run accept
 sh verify.sh
 ```
 
-Spec: `docs/specs/hackathon-findr.md` · plan: `docs/specs/hackathon-findr.plan.md` · log: `docs/specs/hackathon-findr.log.md`.
+Spec: `docs/specs/hackathon-findr.md` · log: `docs/specs/hackathon-findr.log.md`.

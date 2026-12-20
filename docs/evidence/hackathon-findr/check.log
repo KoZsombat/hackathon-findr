@@ -1,4 +1,4 @@
 desktop 1440x900 dark: ok
 mobile 390x844 dark: ok
-flow findr-ui-smoke: ok (34 steps)
+flow findr-ui-smoke: ok (43 steps)
 shots: /Users/zsombor/Documents/innovations/hackathon-findr/docs/evidence/hackathon-findr/desktop-dark.png /Users/zsombor/Documents/innovations/hackathon-findr/docs/evidence/hackathon-findr/mobile-dark.png

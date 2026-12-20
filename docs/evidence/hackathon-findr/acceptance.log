@@ -1,5 +1,5 @@
-PASS live catalog returns confirmed opportunities — 195 confirmed, 2 needs verification in 7052ms
-PASS first live build is fresh, not stale — generatedAt 2026-12-20T16:43:33.485Z
+PASS live catalog returns confirmed opportunities — 195 confirmed, 2 needs verification in 7066ms
+PASS first live build is fresh, not stale — generatedAt 2026-12-20T17:05:04.970Z
 PASS all registered sources report status — devpost:ok:149, mlh:ok:24, hackclub:ok:14, taikai:ok:1, hackathonhub:ok:6, university:ok:5, search:disabled:0
 PASS source statuses carry valid state, counts and fetchedAt — devpost:ok, mlh:ok, hackclub:ok, taikai:ok, hackathonhub:ok, university:ok, search:disabled
 PASS at least one live source succeeded — devpost, mlh, hackclub, taikai, hackathonhub, university
@@ -9,14 +9,15 @@ PASS needs-verification leads stay unverified and source-linked — 2 lead(s)
 PASS /health reports ok with per-source status — 200, 7 sources
 PASS /api/opportunities returns the normalized catalog — 200, 195 items
 PASS GET / returns HTML with security headers — 200, CSP present
-PASS SSR finder includes tracks, results, detail, sources and vendored htmx
-PASS styles.css serves tokens and reduced-motion support — 200, 20146 bytes
+PASS SSR finder includes tracks, advanced filters, pagination, detail, sources and vendored htmx
+PASS GET /?page=2 renders the second results page — 200
+PASS styles.css serves tokens and reduced-motion support — 200, 21842 bytes
 PASS vendored htmx serves locally — 200, 52182 bytes
 PASS online track renders its rows or honest empty state — 97 confirmed
 PASS flyout track renders its rows or honest empty state — 97 confirmed
 PASS hungary track renders its rows or honest empty state — 1 confirmed
 PASS search filters results and renders matching detail links — q=MCA
-PASS htmx results partial updates results, nav and overview — 200, 201137 bytes
+PASS htmx results partial updates results, nav and overview — 200, 36797 bytes
 PASS detail fragment renders metadata, save and safe external link — MCA 2026 projects
 PASS cookie shortlist saves an opportunity with HttpOnly SameSite cookie and 303 fallback — 303, location /
 PASS saved cookie round-trips into server-rendered saved state — findr_saved
