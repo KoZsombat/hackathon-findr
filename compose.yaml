@@ -1,0 +1,29 @@
+name: findr
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      PORT: ${PORT:-3000}
+      FINDR_SNAPSHOT_PATH: ${FINDR_SNAPSHOT_PATH:-data/cache/opportunities.json}
+      GOOGLE_CSE_API_KEY: ${GOOGLE_CSE_API_KEY:-}
+      GOOGLE_CSE_CX: ${GOOGLE_CSE_CX:-}
+    volumes:
+      - findr-cache:/app/data/cache
+    ports:
+      - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles:
+      - tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - app
+
+volumes:
+  findr-cache:
