@@ -3,4 +3,5 @@ dist/
 data/cache/
 .env
 .env.*
+!.env.example
 .DS_Store

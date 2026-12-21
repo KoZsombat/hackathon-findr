@@ -130,6 +130,7 @@ function query(overrides: Partial<FinderQuery> = {}): FinderQuery {
     format: "all",
     ends: "any",
     prizeOnly: false,
+    upcomingOnly: false,
     source: "all",
     page: 1,
     ...overrides,
@@ -161,6 +162,7 @@ describe("parseFinderQuery and buildFinderUrl", () => {
       format: "all",
       ends: "any",
       prizeOnly: false,
+      upcomingOnly: false,
       source: "all",
       page: 1,
       openId: "op_aaaaaaaaaaaa",
@@ -187,6 +189,7 @@ describe("parseFinderQuery and buildFinderUrl", () => {
       format: "hybrid",
       ends: "week",
       prizeOnly: true,
+      upcomingOnly: false,
       source: "taikai",
       page: 3,
     });
@@ -235,6 +238,24 @@ describe("filterCatalog", () => {
     const hun = filterCatalog(catalog, query({ track: "hungary" }), [], now);
     expect(hun.confirmed.map((i) => i.title)).toEqual(["Stoczek <Hack> & BME"]);
     expect(hun.needsVerification.map((i) => i.title)).toEqual(["Undated BME Lead"]);
+  });
+
+  test("shows only events that have not started yet", () => {
+    const catalog = catalogFixture();
+    expect(
+      filterCatalog(catalog, query({ upcomingOnly: true }), [], now).confirmed.map((i) => i.title),
+    ).toEqual(["Design Sprint", "Fly Out Hack", "Bad URL Lead", "Stoczek <Hack> & BME"]);
+    expect(
+      filterCatalog(catalog, query({ upcomingOnly: true }), [], now).needsVerification,
+    ).toEqual([]);
+  });
+
+  test("parses and serializes the upcoming-only filter", () => {
+    const parsed = parseFinderQuery(new URLSearchParams("upcoming=1"));
+    expect(parsed.upcomingOnly).toBe(true);
+    expect(buildFinderUrl(parsed)).toBe("/?upcoming=1");
+    expect(parseFinderQuery(new URLSearchParams("upcoming=on")).upcomingOnly).toBe(true);
+    expect(parseFinderQuery(new URLSearchParams("upcoming=0")).upcomingOnly).toBe(false);
   });
 
   test("filters format, source, prize and closing windows", () => {

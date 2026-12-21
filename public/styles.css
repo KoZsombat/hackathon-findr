@@ -190,10 +190,12 @@ h1 { font-size: var(--fs-28); font-weight: 600; line-height: 1.2; letter-spacing
 .field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; min-width: 0; }
 .field--compact { flex: 0 1 148px; min-width: 130px; }
 .field label { font-family: var(--font-mono); font-size: var(--fs-12); color: var(--text-muted); }
+.select-wrap { position: relative; display: block; }
+.select-wrap svg { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted); pointer-events: none; }
 .filter-select {
-  width: 100%; height: 44px; padding: 0 32px 0 10px;
+  width: 100%; height: 44px; padding: 0 40px 0 10px;
   background: var(--bg); color: var(--text); border: 1px solid var(--border-control); border-radius: var(--radius-sm);
-  font-family: var(--font-mono); font-size: var(--fs-12); color-scheme: dark;
+  font-family: var(--font-mono); font-size: var(--fs-12); color-scheme: dark; appearance: none;
 }
 .filter-select:focus { border-color: var(--main); }
 .input-wrap { position: relative; }

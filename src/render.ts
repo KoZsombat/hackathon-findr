@@ -15,6 +15,7 @@ export interface FinderQuery {
   format: FormatFilter;
   ends: EndsFilter;
   prizeOnly: boolean;
+  upcomingOnly: boolean;
   source: SourceFilter;
   page: number;
   openId?: string;
@@ -127,6 +128,8 @@ export function parseFinderQuery(params: URLSearchParams): FinderQuery {
   const ends: EndsFilter = endsRaw === "week" || endsRaw === "month" ? endsRaw : "any";
   const prizeRaw = params.get("prize");
   const prizeOnly = prizeRaw === "1" || prizeRaw === "on";
+  const upcomingRaw = params.get("upcoming");
+  const upcomingOnly = upcomingRaw === "1" || upcomingRaw === "on";
   const sourceRaw = params.get("source");
   const source: SourceFilter = isSourceName(sourceRaw) ? sourceRaw : "all";
   const pageRaw = Number(params.get("page") ?? "1");
@@ -141,6 +144,7 @@ export function parseFinderQuery(params: URLSearchParams): FinderQuery {
     format,
     ends,
     prizeOnly,
+    upcomingOnly,
     source,
     page,
     ...(openId ? { openId } : {}),
@@ -156,6 +160,7 @@ export function toQueryString(query: FinderQuery): string {
   if (query.format !== "all") params.set("format", query.format);
   if (query.ends !== "any") params.set("ends", query.ends);
   if (query.prizeOnly) params.set("prize", "1");
+  if (query.upcomingOnly) params.set("upcoming", "1");
   if (query.source !== "all") params.set("source", query.source);
   if (query.page > 1) params.set("page", String(query.page));
   if (query.openId) params.set("open", query.openId);
@@ -185,6 +190,7 @@ function hasActiveFilters(query: FinderQuery): boolean {
     query.format !== "all" ||
     query.ends !== "any" ||
     query.prizeOnly ||
+    query.upcomingOnly ||
     query.source !== "all"
   );
 }
@@ -237,6 +243,10 @@ function matchesFilters(
     return false;
   }
   if (query.prizeOnly && !(typeof item.prize === "number" && item.prize > 0)) return false;
+  if (query.upcomingOnly) {
+    const start = timestamp(item.startsAt);
+    if (start === undefined || start <= nowMs) return false;
+  }
   if (query.ends !== "any") {
     const closing = timestamp(item.endsAt ?? item.startsAt);
     if (closing === undefined || closing < nowMs) return false;
@@ -386,6 +396,8 @@ const ICONS = {
   flyout:
     '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 17V8M10 8 5.5 4.5M10 8l4.5-3.5M4 13h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><circle cx="10" cy="3" r="1.5" fill="currentColor"/></svg>',
   pin: '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 17c3-3.3 5-5.8 5-8.5a5 5 0 0 0-10 0c0 2.7 2 5.2 5 8.5Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="8.5" r="1.7" fill="currentColor"/></svg>',
+  chevron:
+    '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>',
 };
 
 function externalLink(label: string, url: string | undefined, ariaContext: string): string {
@@ -486,6 +498,7 @@ function emptyState(model: RenderModel): { title: string; copy: string } {
     query.format === "all" &&
     query.ends === "any" &&
     !query.prizeOnly &&
+    !query.upcomingOnly &&
     query.source === "all"
   ) {
     return {
@@ -509,6 +522,12 @@ function emptyState(model: RenderModel): { title: string; copy: string } {
     return {
       title: "No events with explicit travel support",
       copy: "Listings only show Travel covered when a source or official page states it. Unstated support is never counted as covered.",
+    };
+  }
+  if (query.upcomingOnly) {
+    return {
+      title: "No events that have not started yet",
+      copy: "Only listings with a known future start date are shown; events already started or missing a start date are hidden.",
     };
   }
   if (query.q) {
@@ -748,7 +767,7 @@ function renderFilterForm(model: RenderModel): string {
         `<option value="${escapeHtml(name)}"${query.source === name ? " selected" : ""}>${escapeHtml(SOURCE_OPTION_LABELS[name])}</option>`,
     ),
   ].join("");
-  return `<form class="filters" id="filters" role="search" method="get" action="/" aria-label="Filter opportunities" hx-get="/partials/results" hx-target="#results-region" hx-swap="innerHTML" hx-trigger="submit, input changed delay:250ms from:#q, change from:#travel, change from:#prize, change from:#format, change from:#ends, change from:#source" hx-indicator="#top-progress">
+  return `<form class="filters" id="filters" role="search" method="get" action="/" aria-label="Filter opportunities" hx-get="/partials/results" hx-target="#results-region" hx-swap="innerHTML" hx-trigger="submit, input changed delay:250ms from:#q, change from:#travel, change from:#prize, change from:#upcoming, change from:#format, change from:#ends, change from:#source" hx-indicator="#top-progress">
     <input type="hidden" id="track-input" name="track" value="${escapeHtml(query.track)}">
     <input type="hidden" id="saved-input" name="saved" value="${query.savedOnly ? "1" : "0"}">
     <div class="field">
@@ -757,15 +776,15 @@ function renderFilterForm(model: RenderModel): string {
     </div>
     <div class="field field--compact">
       <label for="format">Format</label>
-      <select id="format" name="format" class="filter-select">${formatOptions}</select>
+      <span class="select-wrap"><select id="format" name="format" class="filter-select">${formatOptions}</select>${ICONS.chevron}</span>
     </div>
     <div class="field field--compact">
       <label for="ends">Ends</label>
-      <select id="ends" name="ends" class="filter-select">${endsOptions}</select>
+      <span class="select-wrap"><select id="ends" name="ends" class="filter-select">${endsOptions}</select>${ICONS.chevron}</span>
     </div>
     <div class="field field--compact">
       <label for="source">Source</label>
-      <select id="source" name="source" class="filter-select">${sourceOptions}</select>
+      <span class="select-wrap"><select id="source" name="source" class="filter-select">${sourceOptions}</select>${ICONS.chevron}</span>
     </div>
     <label class="check" for="travel">
       <input id="travel" name="travel" type="checkbox" value="covered"${query.travelCovered ? " checked" : ""}>
@@ -776,6 +795,11 @@ function renderFilterForm(model: RenderModel): string {
       <input id="prize" name="prize" type="checkbox" value="1"${query.prizeOnly ? " checked" : ""}>
       <span class="check-box" aria-hidden="true"></span>
       Prize listed
+    </label>
+    <label class="check" for="upcoming">
+      <input id="upcoming" name="upcoming" type="checkbox" value="1"${query.upcomingOnly ? " checked" : ""}>
+      <span class="check-box" aria-hidden="true"></span>
+      Not started yet
     </label>
     ${clearFiltersLink()}
   </form>`;
